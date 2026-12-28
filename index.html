@@ -1,0 +1,2095 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <title>Boletas GH — Oficina de Gestión Humana</title>
+  <link rel="icon" type="image/png" href="assets/ogh-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --royal-blue: #1e40af;
+      --royal-blue-dark: #1e3a8a;
+      --royal-blue-soft: #dbeafe;
+      --vacation-teal: #0f766e;
+      --vacation-container: #ccfbf1;
+      --mint-bg: #dcfce7;
+      --mint-text: #166534;
+      --frequent-red: #b91c1c;
+      --frequent-bg: #fee2e2;
+      --error-red: #dc2626;
+      --error-bg: #fee2e2;
+      --surface-subtle: #f8fafc;
+      --border-hairline: #cbd5e1;
+      --border-card: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --radius-card: 22px;
+      --radius-btn: 14px;
+      --radius-field: 12px;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-display: "Barlow Condensed", "Plus Jakarta Sans", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: #ffffff;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Full-color semi-transparent centered OGH watermark on pure white canvas */
+    .watermark-layer {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      padding: 16px;
+    }
+
+    .watermark-layer img {
+      width: min(96vw, 720px);
+      height: auto;
+      object-fit: contain;
+      opacity: 0.18;
+      user-select: none;
+    }
+
+    .watermark-layer.auth-mode img {
+      opacity: 0.24;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Common typography & controls */
+    .ogh-title-logo {
+      display: block;
+      width: min(88%, 360px);
+      height: auto;
+      margin: 0 auto;
+      background: transparent;
+      user-select: none;
+    }
+
+    .mint-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--mint-bg);
+      color: var(--mint-text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-card);
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 0 20px;
+      border: none;
+      border-radius: var(--radius-btn);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-royal {
+      background: var(--royal-blue);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(30, 64, 175, 0.22);
+    }
+
+    .btn-teal {
+      background: var(--vacation-teal);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.22);
+    }
+
+    .btn-danger {
+      background: var(--error-red);
+      color: #ffffff;
+    }
+
+    .btn-pill-outline {
+      min-height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border-hairline);
+      color: var(--royal-blue-dark);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-pill-outline.danger {
+      border-color: rgba(220, 38, 38, 0.45);
+      color: var(--error-red);
+    }
+
+    .icon-btn {
+      width: 48px;
+      height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--royal-blue-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      background: rgba(30, 58, 138, 0.06);
+    }
+
+    /* Top Header */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-card);
+      padding: 10px 16px;
+    }
+
+    .top-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .top-bar-title {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--royal-blue-dark);
+      line-height: 1.15;
+    }
+
+    /* Loading screen */
+    .center-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px;
+      position: relative;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border: 3px solid var(--royal-blue-soft);
+      border-top-color: var(--royal-blue);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .spinner.white {
+      width: 20px;
+      height: 20px;
+      border-width: 2.5px;
+      border-color: rgba(255, 255, 255, 0.35);
+      border-top-color: #ffffff;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Auth Screen */
+    .auth-card {
+      max-width: 460px;
+      padding: 24px;
+      margin-top: 22px;
+    }
+
+    .auth-card h1 {
+      margin: 0 0 10px;
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      color: var(--text-primary);
+    }
+
+    .auth-card p {
+      margin: 14px 0 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+    }
+
+    .auth-footer {
+      margin-top: 14px !important;
+      font-size: 0.8rem !important;
+    }
+
+    .error-banner {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--error-bg);
+      color: var(--error-red);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    /* Home Screen (ultra-clean: logo + 2 buttons + top-right key icon ONLY) */
+    .home-key-btn {
+      position: fixed;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      z-index: 5;
+      color: rgba(30, 58, 138, 0.8);
+    }
+
+    .home-stack {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .home-stack .ogh-title-logo {
+      width: min(92%, 380px);
+      margin-bottom: 24px;
+    }
+
+    .home-action-btn {
+      min-height: 58px;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Form Screen (single unified white card) */
+    .form-wrap {
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px 16px 28px;
+    }
+
+    .form-card {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-card-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.1;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 14px;
+      border-radius: var(--radius-field);
+      border: 1.5px solid var(--border-hairline);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-control.mono {
+      font-family: var(--font-mono);
+    }
+
+    .input-control.uppercase, .textarea-control.uppercase {
+      text-transform: uppercase;
+    }
+
+    .textarea-control {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      border-color: var(--active-accent, var(--royal-blue));
+      box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
+    }
+
+    .input-control.invalid, .select-control.invalid, .textarea-control.invalid {
+      border-color: var(--error-red);
+    }
+
+    .field-error {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--error-red);
+      padding-left: 4px;
+    }
+
+    /* Centered date boxes */
+    .date-box {
+      width: 100%;
+      border-radius: var(--radius-field);
+      border: 1.5px solid var(--border-hairline);
+      background: #ffffff;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+    }
+
+    .date-box.invalid {
+      border-color: var(--error-red);
+    }
+
+    .date-box-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .date-input-centered {
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      width: 100%;
+      max-width: 220px;
+      min-height: 36px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .date-box.arrival {
+      border: none;
+      background: var(--mint-bg);
+      padding: 14px;
+    }
+
+    .date-box.arrival .date-box-label {
+      color: var(--mint-text);
+    }
+
+    .arrival-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--mint-text);
+      text-align: center;
+    }
+
+    /* Days stepper */
+    .stepper-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .stepper-btn {
+      width: 48px;
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid var(--border-card);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .stepper-field {
+      flex: 1;
+    }
+
+    .stepper-field input {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    /* Admin Panel */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      justify-content: center;
+    }
+
+    .tabs-inner {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .tab-btn {
+      min-height: 48px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+
+    .tab-btn.active {
+      color: var(--royal-blue);
+      border-bottom-color: var(--royal-blue);
+    }
+
+    .count-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--frequent-red);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    .admin-content {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .search-input-wrap {
+      position: relative;
+    }
+
+    .search-input-wrap input {
+      padding-left: 42px;
+      padding-right: 42px;
+      border-radius: 12px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .chip-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .filter-chip {
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: var(--royal-blue);
+      border-color: var(--royal-blue);
+      color: #ffffff;
+    }
+
+    /* Boleta card */
+    .boleta-card {
+      padding: 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badges-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-tipo {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .badge-tipo.vacaciones {
+      background: var(--vacation-container);
+      color: var(--vacation-teal);
+    }
+
+    .badge-tipo.permiso {
+      background: var(--royal-blue-soft);
+      color: var(--royal-blue);
+    }
+
+    .badge-rank {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--royal-blue-dark);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .badge-freq {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--frequent-bg);
+      color: var(--frequent-red);
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .boleta-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .boleta-ci {
+      margin: 2px 0 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .dates-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(241, 245, 249, 0.85);
+    }
+
+    .dates-strip-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .dates-strip-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .days-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(30, 64, 175, 0.1);
+      color: var(--royal-blue);
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .meta-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-row-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meta-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .meta-value {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .meta-value.mono {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-card);
+      margin: 2px 0;
+    }
+
+    .server-ts {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    /* Frequent Group Card */
+    .freq-group {
+      border-radius: 18px;
+      border: 1.5px solid rgba(185, 28, 28, 0.42);
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .freq-header {
+      width: 100%;
+      border: none;
+      background: rgba(254, 226, 226, 0.45);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .freq-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .freq-count-box {
+      background: var(--frequent-red);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 6px 10px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .freq-count-num {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .freq-count-lbl {
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .freq-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      color: var(--text-primary);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .modal-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 999px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-icon.success {
+      background: var(--mint-bg);
+      color: var(--mint-text);
+    }
+
+    .modal-icon.danger {
+      background: var(--error-bg);
+      color: var(--error-red);
+    }
+
+    .modal-box h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.75rem;
+      color: var(--text-primary);
+    }
+
+    .modal-box p {
+      margin: 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .summary-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 0.86rem;
+    }
+
+    .summary-dates {
+      color: var(--mint-text);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 80;
+      background: var(--text-primary);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="watermark-layer" class="watermark-layer auth-mode" aria-hidden="true">
+    <img src="assets/ogh-logo.png" alt="" />
+  </div>
+
+  <div class="app-shell">
+    <!-- Loading -->
+    <section id="view-loading" class="center-screen">
+      <div class="spinner" aria-label="Cargando"></div>
+    </section>
+
+    <!-- Auth View -->
+    <section id="view-auth" class="center-screen hidden">
+      <img src="assets/ogh-logo.png" alt="Logo OGH" class="ogh-title-logo" />
+      <div class="card auth-card">
+        <h1>Boletas GH</h1>
+        <span class="mint-pill">Gestión Humana · Registro · Servidor</span>
+        <p>Inicia sesión con tu cuenta de Google para registrar tu boleta o ingresar al panel administrador.</p>
+        <div style="margin-top: 22px;">
+          <button id="btn-google-signin" type="button" class="btn btn-royal btn-block">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="btn-google-signin-text">Iniciar sesión con Google</span>
+          </button>
+        </div>
+        <div id="auth-error" class="error-banner hidden" role="alert"></div>
+        <p class="auth-footer">Respaldo seguro en la nube con fecha y hora oficial del servidor.</p>
+      </div>
+    </section>
+
+    <!-- Home View (minimalist: logo + 2 buttons + top-right key icon ONLY) -->
+    <section id="view-home" class="center-screen hidden">
+      <button id="btn-open-admin" type="button" class="icon-btn home-key-btn" aria-label="Panel Administrador" title="Panel Administrador">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.65 10A5.99 5.99 0 0 0 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6a5.99 5.99 0 0 0 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"></path>
+        </svg>
+      </button>
+
+      <div class="home-stack">
+        <img src="assets/ogh-logo.png" alt="Logo OGH" class="ogh-title-logo" />
+        <button id="btn-select-vacaciones" type="button" class="btn btn-teal btn-block home-action-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 1 10 10H2A10 10 0 0 1 12 2Z"></path>
+            <path d="M12 12v8a2 2 0 0 0 4 0"></path>
+          </svg>
+          <span>VACACIONES</span>
+        </button>
+        <button id="btn-select-permiso" type="button" class="btn btn-royal btn-block home-action-btn">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+            <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+            <path d="m9 14 2 2 4-4"></path>
+          </svg>
+          <span>PERMISO</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Unified Form View -->
+    <section id="view-form" class="hidden">
+      <header class="top-bar">
+        <div class="top-bar-inner">
+          <h1 id="form-header-title" class="top-bar-title">Vacaciones</h1>
+          <button id="btn-form-back" type="button" class="btn-pill-outline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 12H5"></path>
+              <path d="m12 19-7-7 7-7"></path>
+            </svg>
+            <span>Volver</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="form-wrap">
+        <form id="boleta-form" class="card form-card" novalidate>
+          <h2 id="form-card-title" class="form-card-title">Solicitud de Vacaciones</h2>
+
+          <div class="field-group">
+            <label for="input-grado" class="field-label">Grado / Jerarquía *</label>
+            <select id="input-grado" class="select-control" required>
+              <option value="">SELECCIONE GRADO</option>
+              <option value="CNEL">CNEL</option>
+              <option value="TCNEL">TCNEL</option>
+              <option value="MY">MY</option>
+              <option value="CAP">CAP</option>
+              <option value="PTTE">PTTE</option>
+              <option value="TTE">TTE</option>
+              <option value="SS">SS</option>
+              <option value="SA">SA</option>
+              <option value="SM1">SM1</option>
+              <option value="SM2">SM2</option>
+              <option value="SM3">SM3</option>
+              <option value="S1">S1</option>
+              <option value="S2">S2</option>
+              <option value="CIVIL">CIVIL (PERSONAL CIVIL)</option>
+            </select>
+            <span id="err-grado" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="input-nombres" class="field-label">Nombres y Apellidos *</label>
+            <input id="input-nombres" type="text" class="input-control uppercase" placeholder="EJ: CARLOS EDUARDO MENDOZA RUIZ" maxlength="120" autocomplete="off" required />
+            <span id="err-nombres" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="input-cedula" class="field-label">Cédula (sin puntos ni letras) *</label>
+            <input id="input-cedula" type="text" inputmode="numeric" class="input-control mono" placeholder="EJ: 18456789" maxlength="10" autocomplete="off" required />
+            <span id="err-cedula" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="input-cargo" class="field-label">Cargo que Desempeña *</label>
+            <input id="input-cargo" type="text" class="input-control uppercase" placeholder="EJ: JEFE DE LOGÍSTICA" maxlength="100" autocomplete="off" required />
+            <span id="err-cargo" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <div id="box-fecha-salida" class="date-box">
+              <label for="input-fecha-salida" class="date-box-label">FECHA DE SALIDA (D) *</label>
+              <input id="input-fecha-salida" type="date" class="date-input-centered" required />
+            </div>
+            <span id="err-fecha-salida" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <div class="stepper-row">
+              <button id="btn-dias-minus" type="button" class="stepper-btn" aria-label="Restar día">−</button>
+              <div class="field-group stepper-field">
+                <label for="input-dias" class="field-label" style="text-align:center;">Cantidad de Días *</label>
+                <input id="input-dias" type="text" inputmode="numeric" class="input-control mono" value="1" maxlength="3" required />
+              </div>
+              <button id="btn-dias-plus" type="button" class="stepper-btn" aria-label="Sumar día">+</button>
+            </div>
+            <span id="err-dias" class="field-error hidden"></span>
+          </div>
+
+          <div class="date-box arrival" aria-live="polite">
+            <span class="date-box-label">FECHA DE LLEGADA (H)</span>
+            <span id="display-fecha-llegada" class="arrival-value">--/--/----</span>
+          </div>
+
+          <div class="field-group">
+            <label for="input-direccion" class="field-label">Dirección *</label>
+            <textarea id="input-direccion" class="textarea-control uppercase" placeholder="EJ: AV. BOLÍVAR EDIF. 4 APTO. 12B" maxlength="200" required></textarea>
+            <span id="err-direccion" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="input-tel-personal" class="field-label">Teléfono Personal *</label>
+            <input id="input-tel-personal" type="text" inputmode="numeric" class="input-control mono" placeholder="EJ: 04141234567" maxlength="15" autocomplete="off" required />
+            <span id="err-tel-personal" class="field-error hidden"></span>
+          </div>
+
+          <div class="field-group">
+            <label for="input-tel-emergencia" class="field-label">Teléfono de Emergencia *</label>
+            <input id="input-tel-emergencia" type="text" inputmode="numeric" class="input-control mono" placeholder="EJ: 04247654321" maxlength="15" autocomplete="off" required />
+            <span id="err-tel-emergencia" class="field-error hidden"></span>
+          </div>
+
+          <div id="form-submit-error" class="error-banner hidden" role="alert"></div>
+
+          <button id="btn-submit-boleta" type="submit" class="btn btn-royal btn-block" style="min-height: 54px; margin-top: 4px;">
+            <span id="btn-submit-text">Enviar Solicitud</span>
+          </button>
+        </form>
+      </main>
+    </section>
+
+    <!-- Admin Panel View -->
+    <section id="view-admin" class="hidden">
+      <header class="top-bar">
+        <div class="top-bar-inner">
+          <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+            <button id="btn-admin-back" type="button" class="icon-btn" aria-label="Volver">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5"></path>
+                <path d="m12 19-7-7 7-7"></path>
+              </svg>
+            </button>
+            <div style="min-width:0;">
+              <h1 id="admin-title" class="top-bar-title">Panel Administrador</h1>
+              <span id="admin-pill" class="mint-pill" style="margin-top:3px; padding:2px 8px; font-size:0.7rem;">Frecuentes 3+ · Copiar · Eliminar</span>
+            </div>
+          </div>
+          <button id="btn-sign-out" type="button" class="icon-btn" aria-label="Cerrar sesión" title="Cerrar sesión">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="tabs-bar">
+        <div class="tabs-inner">
+          <button id="tab-all" type="button" class="tab-btn active">
+            <span id="tab-all-label">TODAS (0)</span>
+          </button>
+          <button id="tab-frequent" type="button" class="tab-btn">
+            <span>FRECUENTES 3+</span>
+            <span id="frequent-badge" class="count-dot hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <main class="admin-content">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input id="admin-search" type="search" class="input-control" placeholder="Buscar por nombre, cédula o grado..." />
+          <button id="btn-clear-search" type="button" class="icon-btn search-clear hidden" aria-label="Limpiar búsqueda">✕</button>
+        </div>
+
+        <div id="admin-filter-chips" class="chip-row">
+          <button type="button" class="filter-chip active" data-filter="ALL">TODOS</button>
+          <button type="button" class="filter-chip" data-filter="VACACIONES">VACACIONES</button>
+          <button type="button" class="filter-chip" data-filter="PERMISO">PERMISO</button>
+        </div>
+
+        <div id="admin-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </main>
+    </section>
+  </div>
+
+  <!-- Success Modal -->
+  <div id="modal-success" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="success-title">
+    <div class="modal-box">
+      <div class="modal-icon success">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+      </div>
+      <h2 id="success-title">¡DATOS ENVIADOS!</h2>
+      <p>Sus datos fueron enviados correctamente. En aproximadamente unos 10 minutos debe pasar por la Oficina de Gestión Humana retirando la boleta para colocar su firma.</p>
+      <div id="success-summary" class="summary-box"></div>
+      <div class="modal-actions">
+        <button id="btn-success-copy" type="button" class="btn-pill-outline">Copiar</button>
+        <button id="btn-success-done" type="button" class="btn btn-royal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="modal-delete" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+    <div class="modal-box">
+      <div class="modal-icon danger">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 6h18"></path>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path>
+          <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </div>
+      <h2 id="delete-title">Eliminar registro</h2>
+      <p id="delete-modal-text"></p>
+      <div class="modal-actions">
+        <button id="btn-delete-cancel" type="button" class="btn-pill-outline">CANCELAR</button>
+        <button id="btn-delete-confirm" type="button" class="btn btn-danger">ELIMINAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      onAuthStateChanged,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      deleteDoc,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const ADMIN_EMAIL = "belandrialfredo@gmail.com";
+    const FREQUENT_THRESHOLD = 3;
+    const COLLECTION_BOLETAS = "boletas";
+    const FIRESTORE_DATABASE_ID = "ai-studio-android-boletasg-ad189707-9d9e-4cfa-9526-9a7822d88227";
+    const GRADOS_ORDENADOS = [
+      "CNEL", "TCNEL", "MY", "CAP", "PTTE", "TTE",
+      "SS", "SA", "SM1", "SM2", "SM3", "S1", "S2", "CIVIL"
+    ];
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDa1TCXXQ9urCgpq5dQuewiLJCS07PfBNE",
+      authDomain: "gen-lang-client-0918239912.firebaseapp.com",
+      projectId: "gen-lang-client-0918239912",
+      storageBucket: "gen-lang-client-0918239912.firebasestorage.app",
+      messagingSenderId: "614717570844"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app, FIRESTORE_DATABASE_ID);
+
+    const NOMBRE_REGEX = /^[A-ZÁÉÍÓÚÜÑ]+( [A-ZÁÉÍÓÚÜÑ]+){2,}$/;
+    const DIGITS_REGEX = /^[0-9]+$/;
+    const ISO_DATE_REGEX = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+
+    const state = {
+      user: null,
+      isAdmin: false,
+      view: "loading",
+      tipo: "VACACIONES",
+      boletas: [],
+      boletasLoaded: false,
+      boletasError: null,
+      unsubscribe: null,
+      selectedTab: "ALL",
+      searchQuery: "",
+      tipoFilter: "ALL",
+      expandedCedulas: new Set(),
+      lastSubmitted: null,
+      pendingDelete: null,
+      deletingId: null
+    };
+
+    const el = (id) => document.getElementById(id);
+
+    function showToast(msg) {
+      const toast = el("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add("hidden"), 2600);
+    }
+
+    function setView(viewName) {
+      state.view = viewName;
+      ["loading", "auth", "home", "form", "admin"].forEach((name) => {
+        el(`view-${name}`).classList.toggle("hidden", name !== viewName);
+      });
+      el("watermark-layer").classList.toggle("auth-mode", viewName === "auth");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function todayIso() {
+      const now = new Date();
+      const y = String(now.getFullYear()).padStart(4, "0");
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function calculateFechaLlegada(iso, dias) {
+      if (!ISO_DATE_REGEX.test(iso) || !Number.isInteger(dias) || dias < 1 || dias > 365) return "";
+      const [y, m, d] = iso.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+      dt.setUTCDate(dt.getUTCDate() + dias);
+      const ry = String(dt.getUTCFullYear()).padStart(4, "0");
+      const rm = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const rd = String(dt.getUTCDate()).padStart(2, "0");
+      return `${ry}-${rm}-${rd}`;
+    }
+
+    function formatIsoForDisplay(iso) {
+      if (!ISO_DATE_REGEX.test(iso)) return iso || "--/--/----";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+
+    function formatTimestamp(ts) {
+      if (!ts || typeof ts.toDate !== "function") return "SINCRONIZANDO...";
+      const date = ts.toDate();
+      return date.toLocaleString("es-VE", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      }).toUpperCase();
+    }
+
+    function formatForClipboard(b) {
+      return [
+        `SOLICITUD DE ${String(b.tipo || "").toUpperCase()}`,
+        `GRADO: ${b.grado}`,
+        `NOMBRES Y APELLIDOS: ${b.nombresApellidos}`,
+        `CÉDULA: ${b.cedula}`,
+        `CARGO: ${b.cargo}`,
+        `FECHA DE SALIDA (D): ${formatIsoForDisplay(b.fechaSalida)}`,
+        `CANTIDAD DE DÍAS: ${b.cantidadDias}`,
+        `FECHA DE LLEGADA (H): ${formatIsoForDisplay(b.fechaLlegada)}`,
+        `DIRECCIÓN: ${b.direccion}`,
+        `TELÉFONO PERSONAL: ${b.telefonoPersonal}`,
+        `TELÉFONO DE EMERGENCIA: ${b.telefonoEmergencia}`,
+        `REGISTRO: ${formatTimestamp(b.createdAt)}`
+      ].join("\n");
+    }
+
+    async function copyBoleta(b) {
+      const text = formatForClipboard(b);
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("Datos copiados al portapapeles");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Datos copiados al portapapeles");
+      }
+    }
+
+    // Input normalization helpers
+    function normalizeNames(raw) {
+      return raw
+        .toLocaleUpperCase("es-VE")
+        .replace(/[^A-ZÁÉÍÓÚÜÑ ]/g, "")
+        .replace(/ {2,}/g, " ")
+        .slice(0, 120);
+    }
+
+    function normalizeDigits(raw, max) {
+      return raw.replace(/\D/g, "").slice(0, max);
+    }
+
+    function normalizeUpper(raw, max) {
+      return raw.toLocaleUpperCase("es-VE").slice(0, max);
+    }
+
+    function setFieldError(fieldKey, inputId, msg) {
+      const errEl = el(`err-${fieldKey}`);
+      const inputEl = el(inputId);
+      if (msg) {
+        errEl.textContent = msg;
+        errEl.classList.remove("hidden");
+        inputEl?.classList.add("invalid");
+      } else {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+        inputEl?.classList.remove("invalid");
+      }
+    }
+
+    function clearAllFormErrors() {
+      [
+        ["grado", "input-grado"],
+        ["nombres", "input-nombres"],
+        ["cedula", "input-cedula"],
+        ["cargo", "input-cargo"],
+        ["fecha-salida", "box-fecha-salida"],
+        ["dias", "input-dias"],
+        ["direccion", "input-direccion"],
+        ["tel-personal", "input-tel-personal"],
+        ["tel-emergencia", "input-tel-emergencia"]
+      ].forEach(([k, id]) => setFieldError(k, id, null));
+      el("form-submit-error").classList.add("hidden");
+    }
+
+    function updateArrivalPreview() {
+      const salida = el("input-fecha-salida").value;
+      const dias = Number.parseInt(el("input-dias").value, 10);
+      const llegada = calculateFechaLlegada(salida, dias);
+      el("display-fecha-llegada").textContent = llegada ? formatIsoForDisplay(llegada) : "--/--/----";
+      return llegada;
+    }
+
+    function openForm(tipo) {
+      state.tipo = tipo;
+      const isVac = tipo === "VACACIONES";
+      el("form-header-title").textContent = isVac ? "Vacaciones" : "Permiso";
+      el("form-card-title").textContent = `Solicitud de ${isVac ? "Vacaciones" : "Permiso"}`;
+      const submitBtn = el("btn-submit-boleta");
+      submitBtn.classList.toggle("btn-teal", isVac);
+      submitBtn.classList.toggle("btn-royal", !isVac);
+      document.documentElement.style.setProperty("--active-accent", isVac ? "#0f766e" : "#1e40af");
+
+      el("boleta-form").reset();
+      el("input-fecha-salida").value = todayIso();
+      el("input-dias").value = "1";
+      clearAllFormErrors();
+      updateArrivalPreview();
+      setView("form");
+    }
+
+    // Firestore subscription
+    function stopListening() {
+      if (state.unsubscribe) {
+        state.unsubscribe();
+        state.unsubscribe = null;
+      }
+      state.boletas = [];
+      state.boletasLoaded = false;
+      state.boletasError = null;
+    }
+
+    function startListening() {
+      stopListening();
+      if (!state.user) return;
+
+      const q = state.isAdmin
+        ? query(collection(db, COLLECTION_BOLETAS))
+        : query(collection(db, COLLECTION_BOLETAS), where("userId", "==", state.user.uid));
+
+      state.unsubscribe = onSnapshot(
+        q,
+        { includeMetadataChanges: false },
+        (snapshot) => {
+          const items = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data({ serverTimestamps: "estimate" })
+          }));
+          items.sort((a, b) => {
+            const ta = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+            const tb = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+            return tb - ta;
+          });
+          state.boletas = items;
+          state.boletasLoaded = true;
+          state.boletasError = null;
+          if (state.view === "admin") renderAdminList();
+        },
+        (err) => {
+          state.boletasLoaded = true;
+          state.boletasError = err?.message || "No se pudieron cargar los registros.";
+          if (state.view === "admin") renderAdminList();
+        }
+      );
+    }
+
+    function buildFrequentGroups(list) {
+      const byCedula = new Map();
+      for (const b of list) {
+        if (!byCedula.has(b.cedula)) byCedula.set(b.cedula, []);
+        byCedula.get(b.cedula).push(b);
+      }
+      const groups = [];
+      for (const [cedula, rows] of byCedula.entries()) {
+        if (rows.length >= FREQUENT_THRESHOLD) {
+          rows.sort((a, b) => {
+            const ta = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+            const tb = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+            return tb - ta;
+          });
+          groups.push({
+            cedula,
+            gradoReciente: rows[0].grado,
+            nombresApellidos: rows[0].nombresApellidos,
+            totalRegistros: rows.length,
+            boletas: rows
+          });
+        }
+      }
+      groups.sort((a, b) => b.totalRegistros - a.totalRegistros || a.nombresApellidos.localeCompare(b.nombresApellidos));
+      return groups;
+    }
+
+    // Safe DOM helpers (zero innerHTML with user strings)
+    function makeEl(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined && text !== null) node.textContent = text;
+      return node;
+    }
+
+    function createBoletaCardElement(b, freqCount = null) {
+      const isVac = String(b.tipo || "").toUpperCase() === "VACACIONES";
+      const card = makeEl("article", "card boleta-card");
+
+      const badgeRow = makeEl("div", "badge-row");
+      const left = makeEl("div", "badges-left");
+      left.appendChild(makeEl("span", `badge-tipo ${isVac ? "vacaciones" : "permiso"}`, isVac ? "VACACIONES" : "PERMISO"));
+      left.appendChild(makeEl("span", "badge-rank", b.grado || ""));
+      badgeRow.appendChild(left);
+      if (freqCount && freqCount >= FREQUENT_THRESHOLD) {
+        badgeRow.appendChild(makeEl("span", "badge-freq", `${freqCount} REG.`));
+      }
+      card.appendChild(badgeRow);
+
+      const identity = makeEl("div");
+      identity.appendChild(makeEl("p", "boleta-name", b.nombresApellidos || ""));
+      identity.appendChild(makeEl("p", "boleta-ci", `C.I.: ${b.cedula || ""}`));
+      card.appendChild(identity);
+
+      const strip = makeEl("div", "dates-strip");
+      const dOut = makeEl("div");
+      dOut.appendChild(makeEl("div", "dates-strip-label", "SALIDA (D)"));
+      dOut.appendChild(makeEl("div", "dates-strip-val", formatIsoForDisplay(b.fechaSalida)));
+      strip.appendChild(dOut);
+      strip.appendChild(makeEl("span", "days-pill", `${b.cantidadDias} DÍAS`));
+      const dIn = makeEl("div");
+      dIn.style.textAlign = "right";
+      dIn.appendChild(makeEl("div", "dates-strip-label", "LLEGADA (H)"));
+      dIn.appendChild(makeEl("div", "dates-strip-val", formatIsoForDisplay(b.fechaLlegada)));
+      strip.appendChild(dIn);
+      card.appendChild(strip);
+
+      const meta = makeEl("div", "meta-grid");
+      const cargoBlock = makeEl("div");
+      cargoBlock.appendChild(makeEl("div", "meta-label", "CARGO"));
+      cargoBlock.appendChild(makeEl("div", "meta-value", b.cargo || ""));
+      meta.appendChild(cargoBlock);
+
+      const dirBlock = makeEl("div");
+      dirBlock.appendChild(makeEl("div", "meta-label", "DIRECCIÓN"));
+      dirBlock.appendChild(makeEl("div", "meta-value", b.direccion || ""));
+      meta.appendChild(dirBlock);
+
+      const phones = makeEl("div", "meta-row-2col");
+      const p1 = makeEl("div");
+      p1.appendChild(makeEl("div", "meta-label", "TEL. PERSONAL"));
+      p1.appendChild(makeEl("div", "meta-value mono", b.telefonoPersonal || ""));
+      const p2 = makeEl("div");
+      p2.appendChild(makeEl("div", "meta-label", "EMERGENCIA"));
+      p2.appendChild(makeEl("div", "meta-value mono", b.telefonoEmergencia || ""));
+      phones.appendChild(p1);
+      phones.appendChild(p2);
+      meta.appendChild(phones);
+      card.appendChild(meta);
+
+      card.appendChild(makeEl("div", "divider"));
+      card.appendChild(makeEl("div", "server-ts", `REGISTRO: ${formatTimestamp(b.createdAt)}`));
+
+      const actions = makeEl("div", "card-actions");
+      const copyBtn = makeEl("button", "btn-pill-outline", "COPIAR");
+      copyBtn.type = "button";
+      copyBtn.addEventListener("click", () => copyBoleta(b));
+
+      const delBtn = makeEl("button", "btn-pill-outline danger", state.deletingId === b.id ? "ELIMINANDO..." : "ELIMINAR");
+      delBtn.type = "button";
+      delBtn.disabled = state.deletingId === b.id;
+      delBtn.addEventListener("click", () => openDeleteModal(b));
+
+      actions.appendChild(copyBtn);
+      actions.appendChild(delBtn);
+      card.appendChild(actions);
+
+      return card;
+    }
+
+    function renderAdminList() {
+      const container = el("admin-list");
+
+      el("admin-title").textContent = state.isAdmin ? "Panel Administrador" : "Mis Solicitudes";
+      el("admin-pill").textContent = state.isAdmin ? "Frecuentes 3+ · Copiar · Eliminar" : "Tus registros · Servidor";
+      el("tab-all-label").textContent = `TODAS (${state.boletas.length})`;
+
+      const frequentGroups = buildFrequentGroups(state.boletas);
+      const badge = el("frequent-badge");
+      if (frequentGroups.length > 0) {
+        badge.textContent = String(frequentGroups.length);
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      el("tab-all").classList.toggle("active", state.selectedTab === "ALL");
+      el("tab-frequent").classList.toggle("active", state.selectedTab === "FREQUENT");
+      el("admin-filter-chips").classList.toggle("hidden", state.selectedTab !== "ALL");
+
+      if (!state.boletasLoaded) {
+        const box = makeEl("div", "empty-state");
+        const sp = makeEl("div", "spinner");
+        sp.style.margin = "0 auto 12px";
+        box.appendChild(sp);
+        box.appendChild(makeEl("p", null, "Cargando registros de la nube..."));
+        container.replaceChildren(box);
+        return;
+      }
+
+      if (state.boletasError) {
+        const err = makeEl("div", "error-banner", `Error de conexión: ${state.boletasError}`);
+        container.replaceChildren(err);
+        return;
+      }
+
+      const q = state.searchQuery.trim().toLocaleUpperCase("es-VE");
+
+      if (state.selectedTab === "ALL") {
+        const countsByCedula = new Map();
+        for (const b of state.boletas) {
+          countsByCedula.set(b.cedula, (countsByCedula.get(b.cedula) || 0) + 1);
+        }
+
+        const filtered = state.boletas.filter((b) => {
+          const matchesTipo = state.tipoFilter === "ALL" || String(b.tipo).toUpperCase() === state.tipoFilter;
+          const matchesQ = !q ||
+            String(b.nombresApellidos || "").includes(q) ||
+            String(b.cedula || "").includes(q) ||
+            String(b.grado || "").includes(q) ||
+            String(b.cargo || "").includes(q);
+          return matchesTipo && matchesQ;
+        });
+
+        if (filtered.length === 0) {
+          const empty = makeEl("div", "empty-state");
+          empty.appendChild(makeEl("h3", null, "Sin registros para mostrar"));
+          empty.appendChild(makeEl("p", null, "Las nuevas boletas de permiso y vacaciones aparecerán aquí automáticamente."));
+          container.replaceChildren(empty);
+          return;
+        }
+
+        const nodes = filtered.map((b) => createBoletaCardElement(b, countsByCedula.get(b.cedula)));
+        container.replaceChildren(...nodes);
+      } else {
+        const filteredGroups = frequentGroups.filter((g) =>
+          !q || g.nombresApellidos.includes(q) || g.cedula.includes(q) || g.gradoReciente.includes(q)
+        );
+
+        if (filteredGroups.length === 0) {
+          const empty = makeEl("div", "empty-state");
+          empty.appendChild(makeEl("h3", null, "Sin usuarios frecuentes (3+)"));
+          empty.appendChild(makeEl("p", null, "Cuando una misma cédula acumule 3 o más salidas, se agrupará automáticamente en esta pestaña para facilitar su revisión."));
+          container.replaceChildren(empty);
+          return;
+        }
+
+        const nodes = filteredGroups.map((g) => {
+          const wrap = makeEl("div", "freq-group");
+          const expanded = state.expandedCedulas.has(g.cedula);
+
+          const hdr = makeEl("button", "freq-header");
+          hdr.type = "button";
+
+          const left = makeEl("div", "freq-header-left");
+          const countBox = makeEl("div", "freq-count-box");
+          countBox.appendChild(makeEl("div", "freq-count-num", String(g.totalRegistros)));
+          countBox.appendChild(makeEl("div", "freq-count-lbl", "SALIDAS"));
+          left.appendChild(countBox);
+
+          const info = makeEl("div");
+          info.appendChild(makeEl("div", "boleta-name", `${g.gradoReciente} ${g.nombresApellidos}`));
+          info.appendChild(makeEl("div", "boleta-ci", `C.I.: ${g.cedula}`));
+          left.appendChild(info);
+
+          hdr.appendChild(left);
+          const arrow = makeEl("span", null, expanded ? "▲" : "▼");
+          arrow.style.color = "#b91c1c";
+          arrow.style.fontWeight = "800";
+          hdr.appendChild(arrow);
+
+          hdr.addEventListener("click", () => {
+            if (state.expandedCedulas.has(g.cedula)) {
+              state.expandedCedulas.delete(g.cedula);
+            } else {
+              state.expandedCedulas.add(g.cedula);
+            }
+            renderAdminList();
+          });
+
+          wrap.appendChild(hdr);
+
+          if (expanded) {
+            const body = makeEl("div", "freq-body");
+            g.boletas.forEach((b) => body.appendChild(createBoletaCardElement(b, null)));
+            wrap.appendChild(body);
+          }
+
+          return wrap;
+        });
+        container.replaceChildren(...nodes);
+      }
+    }
+
+    function openDeleteModal(b) {
+      state.pendingDelete = b;
+      el("delete-modal-text").textContent =
+        `¿Confirmas eliminar definitivamente la boleta de ${b.tipo} de ${b.grado} ${b.nombresApellidos} (C.I.: ${b.cedula})? Esta acción no se puede deshacer.`;
+      el("modal-delete").classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      state.pendingDelete = null;
+      el("modal-delete").classList.add("hidden");
+    }
+
+    // Event bindings
+    el("btn-google-signin").addEventListener("click", async () => {
+      const btn = el("btn-google-signin");
+      const errBox = el("auth-error");
+      const label = el("btn-google-signin-text");
+      errBox.classList.add("hidden");
+      btn.disabled = true;
+      label.textContent = "VERIFICANDO ACCESO...";
+
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await signInWithRedirect(auth, provider);
+            return;
+          } catch (redirectErr) {
+            errBox.textContent = redirectErr?.message || "No se pudo iniciar sesión con Google.";
+            errBox.classList.remove("hidden");
+          }
+        } else if (err?.code === "auth/unauthorized-domain") {
+          errBox.textContent = "Agrega este dominio de GitHub Pages en Firebase Console → Authentication → Settings → Authorized domains.";
+          errBox.classList.remove("hidden");
+        } else if (err?.code !== "auth/popup-closed-by-user") {
+          errBox.textContent = err?.message || "Error al iniciar sesión con Google.";
+          errBox.classList.remove("hidden");
+        }
+      } finally {
+        btn.disabled = false;
+        label.textContent = "Iniciar sesión con Google";
+      }
+    });
+
+    el("btn-select-vacaciones").addEventListener("click", () => openForm("VACACIONES"));
+    el("btn-select-permiso").addEventListener("click", () => openForm("PERMISO"));
+    el("btn-open-admin").addEventListener("click", () => {
+      setView("admin");
+      renderAdminList();
+    });
+
+    el("btn-form-back").addEventListener("click", () => setView("home"));
+    el("btn-admin-back").addEventListener("click", () => setView("home"));
+
+    el("btn-sign-out").addEventListener("click", async () => {
+      stopListening();
+      await signOut(auth);
+      showToast("Sesión cerrada");
+    });
+
+    // Form live normalization
+    el("input-nombres").addEventListener("input", (e) => {
+      e.target.value = normalizeNames(e.target.value);
+      setFieldError("nombres", "input-nombres", null);
+    });
+    el("input-cedula").addEventListener("input", (e) => {
+      e.target.value = normalizeDigits(e.target.value, 10);
+      setFieldError("cedula", "input-cedula", null);
+    });
+    el("input-cargo").addEventListener("input", (e) => {
+      e.target.value = normalizeUpper(e.target.value, 100);
+      setFieldError("cargo", "input-cargo", null);
+    });
+    el("input-direccion").addEventListener("input", (e) => {
+      e.target.value = normalizeUpper(e.target.value, 200);
+      setFieldError("direccion", "input-direccion", null);
+    });
+    el("input-tel-personal").addEventListener("input", (e) => {
+      e.target.value = normalizeDigits(e.target.value, 15);
+      setFieldError("tel-personal", "input-tel-personal", null);
+    });
+    el("input-tel-emergencia").addEventListener("input", (e) => {
+      e.target.value = normalizeDigits(e.target.value, 15);
+      setFieldError("tel-emergencia", "input-tel-emergencia", null);
+    });
+    el("input-grado").addEventListener("change", () => setFieldError("grado", "input-grado", null));
+    el("input-fecha-salida").addEventListener("change", () => {
+      setFieldError("fecha-salida", "box-fecha-salida", null);
+      updateArrivalPreview();
+    });
+    el("input-dias").addEventListener("input", (e) => {
+      e.target.value = normalizeDigits(e.target.value, 3);
+      setFieldError("dias", "input-dias", null);
+      updateArrivalPreview();
+    });
+    el("btn-dias-minus").addEventListener("click", () => {
+      const current = Number.parseInt(el("input-dias").value, 10) || 1;
+      el("input-dias").value = String(Math.max(1, current - 1));
+      setFieldError("dias", "input-dias", null);
+      updateArrivalPreview();
+    });
+    el("btn-dias-plus").addEventListener("click", () => {
+      const current = Number.parseInt(el("input-dias").value, 10) || 0;
+      el("input-dias").value = String(Math.min(365, current + 1));
+      setFieldError("dias", "input-dias", null);
+      updateArrivalPreview();
+    });
+
+    // Form submit
+    el("boleta-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearAllFormErrors();
+      if (!state.user) return;
+
+      const grado = el("input-grado").value.trim();
+      const nombres = el("input-nombres").value.trim().replace(/\s+/g, " ");
+      const cedula = el("input-cedula").value.trim();
+      const cargo = el("input-cargo").value.trim();
+      const fechaSalida = el("input-fecha-salida").value.trim();
+      const diasRaw = el("input-dias").value.trim();
+      const dias = Number.parseInt(diasRaw, 10);
+      const fechaLlegada = calculateFechaLlegada(fechaSalida, dias);
+      const direccion = el("input-direccion").value.trim();
+      const telPersonal = el("input-tel-personal").value.trim();
+      const telEmergencia = el("input-tel-emergencia").value.trim();
+
+      let valid = true;
+
+      if (!GRADOS_ORDENADOS.includes(grado)) {
+        setFieldError("grado", "input-grado", "Selecciona un grado o condición válida");
+        valid = false;
+      }
+
+      const words = nombres.split(" ").filter(Boolean);
+      if (!nombres) {
+        setFieldError("nombres", "input-nombres", "Campo obligatorio");
+        valid = false;
+      } else if (nombres.length < 5) {
+        setFieldError("nombres", "input-nombres", "Ingresa los nombres y apellidos completos");
+        valid = false;
+      } else if (words.length < 3) {
+        setFieldError("nombres", "input-nombres", "Indica al menos 1 nombre y 2 apellidos, o 2 nombres y 1 apellido");
+        valid = false;
+      } else if (!NOMBRE_REGEX.test(nombres)) {
+        setFieldError("nombres", "input-nombres", "Solo letras y espacios (sin números, puntos ni comas)");
+        valid = false;
+      }
+
+      if (!cedula) {
+        setFieldError("cedula", "input-cedula", "Campo obligatorio");
+        valid = false;
+      } else if (!DIGITS_REGEX.test(cedula)) {
+        setFieldError("cedula", "input-cedula", "Solo números, sin puntos ni letras");
+        valid = false;
+      } else if (cedula.length < 6 || cedula.length > 10) {
+        setFieldError("cedula", "input-cedula", "Debe tener entre 6 y 10 dígitos");
+        valid = false;
+      }
+
+      if (!cargo || cargo.length < 2) {
+        setFieldError("cargo", "input-cargo", cargo ? "Ingresa el cargo completo" : "Campo obligatorio");
+        valid = false;
+      }
+
+      if (!ISO_DATE_REGEX.test(fechaSalida)) {
+        setFieldError("fecha-salida", "box-fecha-salida", "Selecciona una fecha válida");
+        valid = false;
+      }
+
+      if (!diasRaw || !DIGITS_REGEX.test(diasRaw) || dias < 1 || dias > 365) {
+        setFieldError("dias", "input-dias", "Debe estar entre 1 y 365 días");
+        valid = false;
+      }
+
+      if (!direccion || direccion.length < 5) {
+        setFieldError("direccion", "input-direccion", direccion ? "Ingresa una dirección completa" : "Campo obligatorio");
+        valid = false;
+      }
+
+      if (!telPersonal || !DIGITS_REGEX.test(telPersonal) || telPersonal.length < 7 || telPersonal.length > 15) {
+        setFieldError("tel-personal", "input-tel-personal", !telPersonal ? "Campo obligatorio" : "Solo números, entre 7 y 15 dígitos");
+        valid = false;
+      }
+
+      if (!telEmergencia || !DIGITS_REGEX.test(telEmergencia) || telEmergencia.length < 7 || telEmergencia.length > 15) {
+        setFieldError("tel-emergencia", "input-tel-emergencia", !telEmergencia ? "Campo obligatorio" : "Solo números, entre 7 y 15 dígitos");
+        valid = false;
+      }
+
+      if (!valid || !fechaLlegada) return;
+
+      const btn = el("btn-submit-boleta");
+      const btnText = el("btn-submit-text");
+      btn.disabled = true;
+      btnText.textContent = "Enviando...";
+
+      try {
+        const docRef = doc(collection(db, COLLECTION_BOLETAS));
+        const payload = {
+          userId: state.user.uid,
+          tipo: state.tipo,
+          grado,
+          nombresApellidos: nombres,
+          cedula,
+          cargo,
+          fechaSalida,
+          cantidadDias: dias,
+          fechaLlegada,
+          direccion,
+          telefonoPersonal: telPersonal,
+          telefonoEmergencia: telEmergencia,
+          createdAt: serverTimestamp()
+        };
+        if (state.user.email) {
+          payload.registradoPorEmail = state.user.email.slice(0, 120);
+        }
+
+        await setDoc(docRef, payload);
+
+        state.lastSubmitted = {
+          ...payload,
+          id: docRef.id,
+          createdAt: { toDate: () => new Date() }
+        };
+
+        const summary = el("success-summary");
+        summary.replaceChildren(
+          makeEl("strong", null, `${grado} ${nombres}`),
+          makeEl("div", null, `C.I.: ${cedula} · ${state.tipo}`),
+          makeEl("div", "summary-dates", `DEL ${formatIsoForDisplay(fechaSalida)} AL ${formatIsoForDisplay(fechaLlegada)} (${dias} DÍAS)`)
+        );
+        el("modal-success").classList.remove("hidden");
+      } catch (err) {
+        const banner = el("form-submit-error");
+        banner.textContent = err?.message || "No se pudo guardar la solicitud. Revisa tu conexión e intenta nuevamente.";
+        banner.classList.remove("hidden");
+      } finally {
+        btn.disabled = false;
+        btnText.textContent = "Enviar Solicitud";
+      }
+    });
+
+    el("btn-success-copy").addEventListener("click", () => {
+      if (state.lastSubmitted) copyBoleta(state.lastSubmitted);
+    });
+    el("btn-success-done").addEventListener("click", () => {
+      el("modal-success").classList.add("hidden");
+      state.lastSubmitted = null;
+      setView("home");
+    });
+
+    // Admin panel controls
+    el("tab-all").addEventListener("click", () => {
+      state.selectedTab = "ALL";
+      renderAdminList();
+    });
+    el("tab-frequent").addEventListener("click", () => {
+      state.selectedTab = "FREQUENT";
+      renderAdminList();
+    });
+    el("admin-search").addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      el("btn-clear-search").classList.toggle("hidden", !state.searchQuery);
+      renderAdminList();
+    });
+    el("btn-clear-search").addEventListener("click", () => {
+      state.searchQuery = "";
+      el("admin-search").value = "";
+      el("btn-clear-search").classList.add("hidden");
+      renderAdminList();
+    });
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.tipoFilter = chip.dataset.filter;
+        document.querySelectorAll(".filter-chip").forEach((c) => {
+          c.classList.toggle("active", c.dataset.filter === state.tipoFilter);
+        });
+        renderAdminList();
+      });
+    });
+
+    el("btn-delete-cancel").addEventListener("click", closeDeleteModal);
+    el("btn-delete-confirm").addEventListener("click", async () => {
+      const target = state.pendingDelete;
+      if (!target) return;
+      closeDeleteModal();
+      state.deletingId = target.id;
+      renderAdminList();
+      try {
+        await deleteDoc(doc(db, COLLECTION_BOLETAS, target.id));
+        showToast("Registro eliminado correctamente");
+      } catch (err) {
+        showToast(err?.message || "No se pudo eliminar el registro");
+      } finally {
+        state.deletingId = null;
+        renderAdminList();
+      }
+    });
+
+    // Handle redirect result (mobile fallback)
+    getRedirectResult(auth).catch((err) => {
+      const errBox = el("auth-error");
+      if (err?.code === "auth/unauthorized-domain") {
+        errBox.textContent = "Agrega este dominio de GitHub Pages en Firebase Console → Authentication → Settings → Authorized domains.";
+        errBox.classList.remove("hidden");
+      }
+    });
+
+    // Auth state listener
+    onAuthStateChanged(auth, (user) => {
+      state.user = user;
+      state.isAdmin = Boolean(user?.email && user.emailVerified && user.email === ADMIN_EMAIL);
+      if (user) {
+        startListening();
+        setView("home");
+      } else {
+        stopListening();
+        setView("auth");
+      }
+    });
+  </script>
+</body>
+</html>
