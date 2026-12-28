@@ -158,6 +158,20 @@ test("Authenticated user creates valid boleta (MILITAR & CIVIL) and rejects inva
       .set(validBoleta(ALICE_UID, { cantidadDias: 0 }))
   );
 
+  // Reject invalid phone numbers (too short or too long — must be exactly 11 digits)
+  await assertFails(
+    aliceDb
+      .collection("boletas")
+      .doc("b_bad_phone_short")
+      .set(validBoleta(ALICE_UID, { telefonoPersonal: "0414123456" }))
+  );
+  await assertFails(
+    aliceDb
+      .collection("boletas")
+      .doc("b_bad_phone_long")
+      .set(validBoleta(ALICE_UID, { telefonoEmergencia: "042476543210" }))
+  );
+
   // Reject future timestamp
   await assertFails(
     aliceDb

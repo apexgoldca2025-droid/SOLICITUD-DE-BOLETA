@@ -3,9 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
-  <title>SOLICITUD DE BOLETAS OGH</title>
-  <link rel="icon" type="image/png" href="assets/ogh-logo.png" />
+  <meta name="theme-color" content="#1E40AF" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Boletas GH" />
+  <title>Boletas GH — Oficina de Gestión Humana</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -973,6 +979,81 @@
       text-align: center;
     }
 
+    /* Install App Banner (PWA) */
+    .install-banner {
+      position: fixed;
+      left: 50%;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 40;
+      width: calc(100vw - 24px);
+      max-width: 440px;
+      background: #ffffff;
+      border: 1.5px solid var(--royal-blue-soft);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .install-banner img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: contain;
+      background: #f8fafc;
+      border: 1px solid var(--border-card);
+      flex-shrink: 0;
+    }
+
+    .install-banner-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .install-banner-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--royal-blue-dark);
+      line-height: 1.2;
+    }
+
+    .install-banner-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      line-height: 1.25;
+      margin-top: 2px;
+    }
+
+    .install-btn {
+      min-height: 40px;
+      padding: 0 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--royal-blue);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .install-close {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -1252,6 +1333,16 @@
         <button id="btn-delete-confirm" type="button" class="btn btn-danger">ELIMINAR</button>
       </div>
     </div>
+  </div>
+
+  <div id="install-banner" class="install-banner hidden" role="region" aria-label="Instalar aplicación">
+    <img src="assets/icon-192.png" alt="Boletas GH" />
+    <div class="install-banner-text">
+      <div class="install-banner-title">Instalar Boletas GH</div>
+      <div id="install-banner-sub" class="install-banner-sub">Agrégala a tu pantalla de inicio.</div>
+    </div>
+    <button id="btn-install-app" type="button" class="install-btn">Instalar</button>
+    <button id="btn-install-dismiss" type="button" class="install-close" aria-label="Cerrar aviso">✕</button>
   </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
@@ -1847,13 +1938,38 @@
       e.target.value = normalizeUpper(e.target.value, 200);
       setFieldError("direccion", "input-direccion", null);
     });
+    const REQUIRED_PHONE_LENGTH = 11;
+
+    function validateTelefonoExact(raw) {
+      const clean = String(raw || "").trim();
+      if (!clean) return "Campo obligatorio";
+      if (!DIGITS_REGEX.test(clean)) return "Solo números, sin guiones ni espacios";
+      if (clean.length < REQUIRED_PHONE_LENGTH) {
+        const missing = REQUIRED_PHONE_LENGTH - clean.length;
+        return missing === 1
+          ? "Falta 1 dígito (debe tener 11 números)"
+          : `Faltan ${missing} dígitos (debe tener 11 números)`;
+      }
+      if (clean.length > REQUIRED_PHONE_LENGTH) {
+        const extra = clean.length - REQUIRED_PHONE_LENGTH;
+        return extra === 1
+          ? "Sobra 1 dígito (debe tener 11 números)"
+          : `Sobran ${extra} dígitos (debe tener 11 números)`;
+      }
+      return null;
+    }
+
     el("input-tel-personal").addEventListener("input", (e) => {
       e.target.value = normalizeDigits(e.target.value, 15);
-      setFieldError("tel-personal", "input-tel-personal", null);
+      const val = e.target.value;
+      setFieldError("tel-personal", "input-tel-personal", val ? validateTelefonoExact(val) : null);
+      el("form-submit-error").classList.add("hidden");
     });
     el("input-tel-emergencia").addEventListener("input", (e) => {
       e.target.value = normalizeDigits(e.target.value, 15);
-      setFieldError("tel-emergencia", "input-tel-emergencia", null);
+      const val = e.target.value;
+      setFieldError("tel-emergencia", "input-tel-emergencia", val ? validateTelefonoExact(val) : null);
+      el("form-submit-error").classList.add("hidden");
     });
     el("input-grado").addEventListener("change", () => setFieldError("grado", "input-grado", null));
     el("input-fecha-salida").addEventListener("change", () => {
@@ -1949,17 +2065,35 @@
         valid = false;
       }
 
-      if (!telPersonal || !DIGITS_REGEX.test(telPersonal) || telPersonal.length < 7 || telPersonal.length > 15) {
-        setFieldError("tel-personal", "input-tel-personal", !telPersonal ? "Campo obligatorio" : "Solo números, entre 7 y 15 dígitos");
+      let firstInvalidEl = null;
+      const markInvalid = (id) => {
+        if (!firstInvalidEl) firstInvalidEl = el(id);
         valid = false;
+      };
+
+      const telPersonalErr = validateTelefonoExact(telPersonal);
+      if (telPersonalErr) {
+        setFieldError("tel-personal", "input-tel-personal", telPersonalErr);
+        markInvalid("input-tel-personal");
       }
 
-      if (!telEmergencia || !DIGITS_REGEX.test(telEmergencia) || telEmergencia.length < 7 || telEmergencia.length > 15) {
-        setFieldError("tel-emergencia", "input-tel-emergencia", !telEmergencia ? "Campo obligatorio" : "Solo números, entre 7 y 15 dígitos");
-        valid = false;
+      const telEmergenciaErr = validateTelefonoExact(telEmergencia);
+      if (telEmergenciaErr) {
+        setFieldError("tel-emergencia", "input-tel-emergencia", telEmergenciaErr);
+        markInvalid("input-tel-emergencia");
       }
 
-      if (!valid || !fechaLlegada) return;
+      if (!valid || !fechaLlegada) {
+        const banner = el("form-submit-error");
+        banner.textContent = "No se envió el formulario. Corrige los campos marcados en rojo antes de enviar.";
+        banner.classList.remove("hidden");
+        const focusTarget = firstInvalidEl || document.querySelector("#boleta-form .invalid");
+        if (focusTarget && typeof focusTarget.scrollIntoView === "function") {
+          focusTarget.scrollIntoView({ behavior: "smooth", block: "center" });
+          if (typeof focusTarget.focus === "function") focusTarget.focus({ preventScroll: true });
+        }
+        return;
+      }
 
       const btn = el("btn-submit-boleta");
       const btnText = el("btn-submit-text");
@@ -2077,6 +2211,70 @@
         errBox.classList.remove("hidden");
       }
     });
+
+    // PWA Installation & Service Worker
+    let deferredInstallPrompt = null;
+    const isStandalone = () =>
+      window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const isIosSafari = () => {
+      const ua = window.navigator.userAgent;
+      return /iphone|ipad|ipod/i.test(ua) && /safari/i.test(ua) && !/crios|fxios|edgios/i.test(ua);
+    };
+
+    const installBanner = el("install-banner");
+    const installBtn = el("btn-install-app");
+    const installSub = el("install-banner-sub");
+    const installDismiss = el("btn-install-dismiss");
+    let installDismissed = false;
+
+    function showInstallBanner(mode) {
+      if (isStandalone() || installDismissed) return;
+      if (mode === "ios") {
+        installSub.textContent = "Toca Compartir → Agregar a pantalla de inicio.";
+        installBtn.classList.add("hidden");
+      } else {
+        installSub.textContent = "Agrégala a tu pantalla de inicio.";
+        installBtn.classList.remove("hidden");
+      }
+      installBanner.classList.remove("hidden");
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      showInstallBanner("prompt");
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installBanner.classList.add("hidden");
+      showToast("Boletas GH instalada correctamente");
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (outcome === "accepted") {
+        installBanner.classList.add("hidden");
+      }
+    });
+
+    installDismiss.addEventListener("click", () => {
+      installDismissed = true;
+      installBanner.classList.add("hidden");
+    });
+
+    if (isIosSafari() && !isStandalone()) {
+      showInstallBanner("ios");
+    }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
     // Auth state listener
     onAuthStateChanged(auth, (user) => {

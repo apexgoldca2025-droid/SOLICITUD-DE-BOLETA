@@ -57,11 +57,11 @@ service cloud.firestore {
         data.direccion is string &&
         data.direccion.size() >= 5 && data.direccion.size() <= 200 &&
         data.telefonoPersonal is string &&
-        data.telefonoPersonal.size() >= 7 && data.telefonoPersonal.size() <= 15 &&
-        data.telefonoPersonal.matches('^[0-9]+$') &&
+        data.telefonoPersonal.size() == 11 &&
+        data.telefonoPersonal.matches('^[0-9]{11}$') &&
         data.telefonoEmergencia is string &&
-        data.telefonoEmergencia.size() >= 7 && data.telefonoEmergencia.size() <= 15 &&
-        data.telefonoEmergencia.matches('^[0-9]+$') &&
+        data.telefonoEmergencia.size() == 11 &&
+        data.telefonoEmergencia.matches('^[0-9]{11}$') &&
         (!('registradoPorEmail' in data) || (data.registradoPorEmail is string && data.registradoPorEmail.size() <= 120)) &&
         data.createdAt is timestamp &&
         data.createdAt <= request.time;

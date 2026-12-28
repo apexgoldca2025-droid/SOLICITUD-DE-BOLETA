@@ -91,11 +91,22 @@ object BoletaValidator {
         return null
     }
 
+    const val REQUIRED_PHONE_LENGTH = 11
+
     fun validateTelefono(raw: String): String? {
         val clean = raw.trim()
         if (clean.isEmpty()) return "Campo obligatorio"
         if (!SOLO_DIGITOS_REGEX.matches(clean)) return "Solo números, sin guiones ni espacios"
-        if (clean.length < 7 || clean.length > 15) return "Debe tener entre 7 y 15 dígitos"
+        if (clean.length < REQUIRED_PHONE_LENGTH) {
+            val missing = REQUIRED_PHONE_LENGTH - clean.length
+            return if (missing == 1) "Falta 1 dígito (debe tener 11 números)"
+            else "Faltan $missing dígitos (debe tener 11 números)"
+        }
+        if (clean.length > REQUIRED_PHONE_LENGTH) {
+            val extra = clean.length - REQUIRED_PHONE_LENGTH
+            return if (extra == 1) "Sobra 1 dígito (debe tener 11 números)"
+            else "Sobran $extra dígitos (debe tener 11 números)"
+        }
         return null
     }
 

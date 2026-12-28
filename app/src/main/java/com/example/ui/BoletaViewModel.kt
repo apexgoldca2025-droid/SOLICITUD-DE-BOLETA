@@ -190,7 +190,10 @@ class BoletaViewModel(
         _formState.update { state ->
             state.copy(
                 telefonoPersonal = normalized,
-                telefonoPersonalError = if (state.hasAttemptedSubmit) BoletaValidator.validateTelefono(normalized) else null,
+                telefonoPersonalError = when {
+                    normalized.isEmpty() -> if (state.hasAttemptedSubmit) BoletaValidator.validateTelefono(normalized) else null
+                    else -> BoletaValidator.validateTelefono(normalized)
+                },
                 submitError = null,
             )
         }
@@ -201,7 +204,10 @@ class BoletaViewModel(
         _formState.update { state ->
             state.copy(
                 telefonoEmergencia = normalized,
-                telefonoEmergenciaError = if (state.hasAttemptedSubmit) BoletaValidator.validateTelefono(normalized) else null,
+                telefonoEmergenciaError = when {
+                    normalized.isEmpty() -> if (state.hasAttemptedSubmit) BoletaValidator.validateTelefono(normalized) else null
+                    else -> BoletaValidator.validateTelefono(normalized)
+                },
                 submitError = null,
             )
         }
