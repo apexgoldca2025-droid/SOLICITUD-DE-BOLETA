@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "Boleta": {
+      "title": "Boleta",
+      "description": "Registro digital de boleta de permiso o vacaciones para personal militar y civil de la Oficina de Gestión Humana.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID de Firebase Auth del usuario que envió la solicitud."
+        },
+        "tipo": {
+          "type": "string",
+          "enum": ["VACACIONES", "PERMISO"],
+          "description": "Tipo de boleta solicitada."
+        },
+        "grado": {
+          "type": "string",
+          "enum": [
+            "CNEL",
+            "TCNEL",
+            "MY",
+            "CAP",
+            "PTTE",
+            "TTE",
+            "SS",
+            "SA",
+            "SM1",
+            "SM2",
+            "SM3",
+            "S1",
+            "S2",
+            "CIVIL"
+          ],
+          "description": "Grado o jerarquía militar por antigüedad o condición civil."
+        },
+        "nombresApellidos": {
+          "type": "string",
+          "description": "Nombres y apellidos completos en mayúsculas, sin números, puntos ni comas (mínimo 3 palabras)."
+        },
+        "cedula": {
+          "type": "string",
+          "description": "Número de cédula únicamente dígitos (6 a 10 caracteres)."
+        },
+        "cargo": {
+          "type": "string",
+          "description": "Cargo que desempeña en mayúsculas."
+        },
+        "fechaSalida": {
+          "type": "string",
+          "description": "Fecha de salida en formato ISO YYYY-MM-DD."
+        },
+        "cantidadDias": {
+          "type": "integer",
+          "description": "Cantidad de días solicitados (1 a 365)."
+        },
+        "fechaLlegada": {
+          "type": "string",
+          "description": "Fecha de llegada calculada automáticamente en formato ISO YYYY-MM-DD."
+        },
+        "direccion": {
+          "type": "string",
+          "description": "Dirección de residencia en mayúsculas (admite letras y números)."
+        },
+        "telefonoPersonal": {
+          "type": "string",
+          "description": "Teléfono personal únicamente dígitos (7 a 15 caracteres)."
+        },
+        "telefonoEmergencia": {
+          "type": "string",
+          "description": "Teléfono de emergencia únicamente dígitos (7 a 15 caracteres)."
+        },
+        "registradoPorEmail": {
+          "type": "string",
+          "description": "Correo de la cuenta de Google que realizó el registro (auditoría)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Fecha y hora exacta de registro en el servidor. El cliente debe enviar FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "tipo",
+        "grado",
+        "nombresApellidos",
+        "cedula",
+        "cargo",
+        "fechaSalida",
+        "cantidadDias",
+        "fechaLlegada",
+        "direccion",
+        "telefonoPersonal",
+        "telefonoEmergencia",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/boletas/{boletaId}": {
+      "schema": {
+        "$ref": "#/entities/Boleta"
+      },
+      "description": "Colección principal de solicitudes de boletas de permiso y vacaciones con respaldo de fecha y hora del servidor."
+    }
+  }
+}

@@ -1,0 +1,76 @@
+<resources>
+    <string name="app_name">Boletas GH</string>
+    <string name="office_badge">OFICINA DE GESTIÓN HUMANA</string>
+
+    <!-- Auth -->
+    <string name="auth_title">CONTROL DE BOLETAS</string>
+    <string name="auth_subtitle">Registro digital oficial de permisos y vacaciones para personal militar y civil.</string>
+    <string name="auth_card_heading">ACCESO AL SISTEMA</string>
+    <string name="auth_card_body">Inicia sesión con tu cuenta de Google para registrar tu boleta o ingresar al panel administrador.</string>
+    <string name="auth_google_button">INICIAR SESIÓN CON GOOGLE</string>
+    <string name="auth_signing_in">VERIFICANDO ACCESO...</string>
+    <string name="auth_footer">Respaldo seguro en la nube con fecha y hora oficial del servidor.</string>
+    <string name="auth_feat_1_title">Registro en mayúsculas sin errores</string>
+    <string name="auth_feat_1_desc">Validación estricta de cédula, nombres, fechas y teléfonos.</string>
+    <string name="auth_feat_2_title">Respaldo automático en la nube</string>
+    <string name="auth_feat_2_desc">Cada solicitud queda guardada con fecha y hora exacta.</string>
+    <string name="auth_feat_3_title">Panel de control y frecuentes (3+)</string>
+    <string name="auth_feat_3_desc">Agrupa usuarios con 3 o más salidas, copia y elimina registros.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_admin_panel">Panel Administrador</string>
+    <string name="nav_admin_short">Admin</string>
+    <string name="nav_my_boletas">Mis Solicitudes</string>
+    <string name="nav_my_boletas_short">Mis Boletas</string>
+
+    <!-- Home -->
+    <string name="home_choose_title">SELECCIONA TU SOLICITUD</string>
+    <string name="home_choose_subtitle">Elige el tipo de boleta que deseas tramitar ante Gestión Humana.</string>
+    <string name="btn_vacaciones">VACACIONES</string>
+    <string name="btn_vacaciones_desc">Solicitar período anual de vacaciones</string>
+    <string name="btn_permiso">PERMISO</string>
+    <string name="btn_permiso_desc">Solicitar boleta de permiso especial o regular</string>
+    <string name="home_notice_text">Todos los datos se escriben automáticamente en MAYÚSCULAS. Al enviar la solicitud, pasa en aproximadamente 10 minutos por la Oficina de Gestión Humana para retirar y firmar tu boleta.</string>
+
+    <!-- Form -->
+    <string name="form_uppercase_notice">TODOS los campos son estrictamente obligatorios. El sistema convierte automáticamente todo el texto a letra MAYÚSCULA.</string>
+    <string name="form_section_rank">1. GRADO O JERARQUÍA (POR ANTIGÜEDAD)</string>
+    <string name="form_rank_helper">Orden militar: CNEL, TCNEL, MY, CAP, PTTE, TTE, SS, SA, SM1, SM2, SM3, S1, S2 o CIVIL.</string>
+    <string name="form_section_personal">2. DATOS PERSONALES</string>
+    <string name="form_section_dates">3. FECHAS Y DURACIÓN</string>
+    <string name="form_section_contact">4. DIRECCIÓN Y TELÉFONOS</string>
+    <string name="field_grado">Grado / Jerarquía *</string>
+    <string name="field_nombres">Nombres y Apellidos *</string>
+    <string name="field_cedula">Cédula (sin puntos ni letras) *</string>
+    <string name="field_cargo">Cargo que Desempeña *</string>
+    <string name="field_fecha_salida">FECHA DE SALIDA (D) *</string>
+    <string name="field_dias">Cantidad de Días *</string>
+    <string name="field_fecha_llegada_auto">FECHA DE LLEGADA (H)</string>
+    <string name="field_direccion">Dirección *</string>
+    <string name="field_tel_personal">Teléfono Personal *</string>
+    <string name="field_tel_emergencia">Teléfono de Emergencia *</string>
+    <string name="action_submit">ENVIAR SOLICITUD</string>
+
+    <!-- Success Dialog -->
+    <string name="success_dialog_title">¡DATOS ENVIADOS!</string>
+    <string name="success_dialog_message">Sus datos fueron enviados correctamente. En aproximadamente unos 10 minutos debe pasar por la Oficina de Gestión Humana retirando la boleta para colocar su firma.</string>
+
+    <!-- Admin Panel -->
+    <string name="admin_title">PANEL ADMINISTRADOR</string>
+    <string name="admin_subtitle">Revisión de boletas, agrupación de frecuentes (3+), copiado y eliminación.</string>
+    <string name="my_boletas_title">MIS SOLICITUDES</string>
+    <string name="my_boletas_subtitle">Historial de tus boletas enviadas con fecha y hora de registro.</string>
+    <string name="label_salida_short">SALIDA (D)</string>
+    <string name="label_llegada_short">LLEGADA (H)</string>
+    <string name="action_copy">COPIAR</string>
+    <string name="action_delete">ELIMINAR</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_banner">Banner institucional de Gestión Humana</string>
+    <string name="cd_app_emblem">Emblema de Boletas GH</string>
+    <string name="cd_sign_out">Cerrar sesión</string>
+    <string name="cd_back">Volver</string>
+    <string name="cd_copy_boleta">Copiar datos de la boleta</string>
+    <string name="cd_delete_boleta">Eliminar boleta</string>
+</resources>

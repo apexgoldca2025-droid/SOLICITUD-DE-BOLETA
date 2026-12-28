@@ -1,0 +1,6 @@
+{
+  "name": "Boletas GH",
+  "description": "Sistema de registro de boletas de permiso y vacaciones para la Oficina de Gestión Humana con validación en mayúsculas, respaldo en la nube y panel administrador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
