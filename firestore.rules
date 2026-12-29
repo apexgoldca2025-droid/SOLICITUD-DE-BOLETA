@@ -114,8 +114,13 @@ service cloud.firestore {
         incoming().userId == request.auth.uid &&
         isValidBoleta(incoming());
 
-      // Immutable records: updates disallowed (admin may only inspect, copy, or delete)
-      allow update: if false;
+      // Content is immutable; only the verified admin may toggle procesada/procesadaAt (Listo)
+      allow update: if isValidId(boletaId) &&
+        isAdminEmail() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['procesada', 'procesadaAt']) &&
+        request.resource.data.procesada is bool &&
+        (!('procesadaAt' in request.resource.data.diff(resource.data).affectedKeys()) ||
+          (request.resource.data.procesadaAt is timestamp && request.resource.data.procesadaAt <= request.time));
 
       // Delete: verified admin or record owner
       allow delete: if isValidId(boletaId) &&

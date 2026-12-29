@@ -1,17 +1,32 @@
 package com.example
 
+import android.Manifest
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +39,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.Companion.APPLICATION_KEY
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,13 +50,17 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.data.ADMIN_EMAIL
 import com.example.data.BoletaRepository
 import com.example.data.TipoBoleta
+import com.example.data.UiState
 import com.example.ui.BoletaViewModel
 import com.example.ui.auth.AuthScreen
 import com.example.ui.auth.signOutUser
+import com.example.ui.notifications.BoletaNotificationHelper
 import com.example.ui.screens.AdminPanelScreen
 import com.example.ui.screens.BoletaFormScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.theme.BoletasGhTheme
+import com.example.ui.theme.RoyalBlueDark
+import com.example.ui.theme.RoyalBluePrimary
 import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
@@ -54,19 +75,37 @@ private enum class AppDestination {
 }
 
 class MainActivity : ComponentActivity() {
+    private var openAdminFromNotification by mutableStateOf(false)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        BoletaNotificationHelper.ensureChannel(this)
+        openAdminFromNotification = intent?.getBooleanExtra(BoletaNotificationHelper.EXTRA_OPEN_ADMIN, false) == true
         setContent {
             BoletasGhTheme {
-                AppRoot()
+                AppRoot(
+                    openAdminRequested = openAdminFromNotification,
+                    onOpenAdminConsumed = { openAdminFromNotification = false },
+                )
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(BoletaNotificationHelper.EXTRA_OPEN_ADMIN, false)) {
+            openAdminFromNotification = true
         }
     }
 }
 
 @Composable
-private fun AppRoot() {
+private fun AppRoot(
+    openAdminRequested: Boolean,
+    onOpenAdminConsumed: () -> Unit,
+) {
     var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
 
     DisposableEffect(Unit) {
@@ -82,13 +121,21 @@ private fun AppRoot() {
         AuthScreen(onAuthSuccess = { currentUser = Firebase.auth.currentUser })
     } else {
         key(user.uid) {
-            AuthenticatedApp(user = user)
+            AuthenticatedApp(
+                user = user,
+                openAdminRequested = openAdminRequested,
+                onOpenAdminConsumed = onOpenAdminConsumed,
+            )
         }
     }
 }
 
 @Composable
-private fun AuthenticatedApp(user: FirebaseUser) {
+private fun AuthenticatedApp(
+    user: FirebaseUser,
+    openAdminRequested: Boolean,
+    onOpenAdminConsumed: () -> Unit,
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
@@ -120,6 +167,61 @@ private fun AuthenticatedApp(user: FirebaseUser) {
     val formState by viewModel.formState.collectAsStateWithLifecycle()
     val deleteMessage by viewModel.deleteMessage.collectAsStateWithLifecycle()
     val isDeletingId by viewModel.isDeletingId.collectAsStateWithLifecycle()
+    val isMarkingId by viewModel.isMarkingId.collectAsStateWithLifecycle()
+
+    var destination by remember { mutableStateOf(AppDestination.HOME) }
+    var showAdminDeniedDialog by remember { mutableStateOf(false) }
+
+    // Request notification permission on Android 13+ strictly for the authorized admin
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { }
+
+    LaunchedEffect(isAdmin) {
+        if (isAdmin && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (!BoletaNotificationHelper.hasNotificationPermission(context)) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    // Route directly to Admin Panel when tapping a notification (verified admin only)
+    LaunchedEffect(openAdminRequested, isAdmin) {
+        if (openAdminRequested) {
+            if (isAdmin) {
+                destination = AppDestination.ADMIN
+            }
+            onOpenAdminConsumed()
+        }
+    }
+
+    // Track seen boletas and fire real system notifications when new pending requests arrive for admin
+    var hasLoadedInitialBoletas by remember(user.uid) { mutableStateOf(false) }
+    var seenBoletaIds by remember(user.uid) { mutableStateOf(emptySet<String>()) }
+
+    LaunchedEffect(boletasState, isAdmin) {
+        if (!isAdmin) return@LaunchedEffect
+        val success = boletasState as? UiState.Success ?: return@LaunchedEffect
+        val currentIds = success.data.map { it.id }.toSet()
+        if (!hasLoadedInitialBoletas) {
+            seenBoletaIds = currentIds
+            hasLoadedInitialBoletas = true
+        } else {
+            val newBoletas = success.data.filter { it.id !in seenBoletaIds }
+            if (newBoletas.isNotEmpty()) {
+                seenBoletaIds = currentIds
+                newBoletas.forEach { boleta ->
+                    BoletaNotificationHelper.showNewBoletaNotification(context, boleta)
+                }
+                val latest = newBoletas.first()
+                snackbarHostState.showSnackbar(
+                    "Nueva solicitud pendiente de ${latest.tipo}: ${latest.grado} ${latest.nombresApellidos}"
+                )
+            } else if (currentIds != seenBoletaIds) {
+                seenBoletaIds = currentIds
+            }
+        }
+    }
 
     LaunchedEffect(deleteMessage) {
         val msg = deleteMessage
@@ -129,7 +231,10 @@ private fun AuthenticatedApp(user: FirebaseUser) {
         }
     }
 
-    var destination by remember { mutableStateOf(AppDestination.HOME) }
+    // Safety guard: never render ADMIN for non-admin accounts
+    if (destination == AppDestination.ADMIN && !isAdmin) {
+        destination = AppDestination.HOME
+    }
 
     when (destination) {
         AppDestination.FORM -> {
@@ -175,13 +280,20 @@ private fun AuthenticatedApp(user: FirebaseUser) {
                                 viewModel.startNewForm(tipo)
                                 destination = AppDestination.FORM
                             },
-                            onOpenAdminPanel = { destination = AppDestination.ADMIN },
+                            onOpenAdminPanel = {
+                                if (isAdmin) {
+                                    destination = AppDestination.ADMIN
+                                } else {
+                                    showAdminDeniedDialog = true
+                                }
+                            },
                         )
                     } else {
                         AdminPanelScreen(
                             isAdmin = isAdmin,
                             boletasState = boletasState,
                             isDeletingId = isDeletingId,
+                            isMarkingId = isMarkingId,
                             onBack = { destination = AppDestination.HOME },
                             onSignOut = {
                                 signOutUser(
@@ -189,6 +301,7 @@ private fun AuthenticatedApp(user: FirebaseUser) {
                                     scope = scope,
                                 )
                             },
+                            onToggleListo = viewModel::toggleBoletaListo,
                             onDeleteBoleta = viewModel::deleteBoleta,
                             onShowMessage = { msg ->
                                 scope.launch { snackbarHostState.showSnackbar(msg) }
@@ -198,5 +311,52 @@ private fun AuthenticatedApp(user: FirebaseUser) {
                 }
             }
         }
+    }
+
+    if (showAdminDeniedDialog) {
+        AlertDialog(
+            onDismissRequest = { showAdminDeniedDialog = false },
+            containerColor = Color.White,
+            icon = {
+                Icon(
+                    imageVector = Icons.Rounded.Lock,
+                    contentDescription = null,
+                    tint = RoyalBlueDark,
+                    modifier = Modifier.size(30.dp),
+                )
+            },
+            title = {
+                Text(
+                    text = "Acceso restringido",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+            },
+            text = {
+                Text(
+                    text = "Solo el correo autorizado $ADMIN_EMAIL puede ingresar al Panel Administrador.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showAdminDeniedDialog = false
+                        signOutUser(
+                            credentialManager = credentialManager,
+                            scope = scope,
+                        )
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = RoyalBluePrimary),
+                ) {
+                    Text("Cambiar cuenta")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAdminDeniedDialog = false }) {
+                    Text("Cerrar")
+                }
+            },
+        )
     }
 }

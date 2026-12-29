@@ -89,6 +89,10 @@
       opacity: 0.24;
     }
 
+    .watermark-layer.form-mode img {
+      opacity: 0.28;
+    }
+
     .app-shell {
       position: relative;
       z-index: 1;
@@ -362,6 +366,10 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      background: rgba(255, 255, 255, 0.54);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      box-shadow: none;
     }
 
     .form-card-title {
@@ -392,13 +400,13 @@
       padding: 12px 14px;
       border-radius: var(--radius-field);
       border: 1.5px solid var(--border-hairline);
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.46);
       color: var(--text-primary);
       font-family: var(--font-sans);
       font-size: 0.95rem;
       font-weight: 600;
       outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
     }
 
     .input-control.mono {
@@ -417,6 +425,7 @@
 
     .input-control:focus, .select-control:focus, .textarea-control:focus {
       border-color: var(--active-accent, var(--royal-blue));
+      background: rgba(255, 255, 255, 0.72);
       box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.12);
     }
 
@@ -436,7 +445,7 @@
       width: 100%;
       border-radius: var(--radius-field);
       border: 1.5px solid var(--border-hairline);
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.46);
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
@@ -475,7 +484,7 @@
 
     .date-box.arrival {
       border: none;
-      background: var(--mint-bg);
+      background: rgba(220, 252, 231, 0.72);
       padding: 14px;
     }
 
@@ -503,7 +512,7 @@
       height: 52px;
       border-radius: 999px;
       border: 1px solid var(--border-card);
-      background: var(--surface-subtle);
+      background: rgba(255, 255, 255, 0.6);
       color: var(--text-primary);
       font-size: 1.35rem;
       font-weight: 700;
@@ -794,6 +803,101 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
       margin-top: 2px;
+    }
+
+    .btn-listo {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 999px;
+      background: #15803d;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(21, 128, 61, 0.22);
+    }
+
+    .btn-listo:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-listo-done {
+      width: 100%;
+      min-height: 48px;
+      border: 1px solid #94a3b8;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Full muted gray-out when admin has already used the boleta data */
+    .boleta-card.procesada {
+      background: rgba(241, 245, 249, 0.94);
+      border-color: #cbd5e1;
+      box-shadow: none;
+    }
+
+    .boleta-card.procesada .badge-tipo,
+    .boleta-card.procesada .badge-freq,
+    .boleta-card.procesada .days-pill {
+      background: #e2e8f0;
+      color: #64748b;
+    }
+
+    .boleta-card.procesada .badge-rank {
+      background: #94a3b8;
+      color: #ffffff;
+    }
+
+    .boleta-card.procesada .boleta-name,
+    .boleta-card.procesada .dates-strip-val,
+    .boleta-card.procesada .meta-value {
+      color: #64748b;
+    }
+
+    .boleta-card.procesada .boleta-ci,
+    .boleta-card.procesada .dates-strip-label,
+    .boleta-card.procesada .meta-label,
+    .boleta-card.procesada .server-ts {
+      color: #94a3b8;
+    }
+
+    .boleta-card.procesada .dates-strip {
+      background: rgba(203, 213, 225, 0.55);
+    }
+
+    .boleta-card.procesada .divider {
+      background: #cbd5e1;
+    }
+
+    .boleta-card.procesada .btn-pill-outline {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .badge-done {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      color: #475569;
+      font-size: 0.72rem;
+      font-weight: 800;
     }
 
     /* Frequent Group Card */
@@ -1254,13 +1358,21 @@
               <span id="admin-pill" class="mint-pill" style="margin-top:3px; padding:2px 8px; font-size:0.7rem;">Frecuentes 3+ · Copiar · Eliminar</span>
             </div>
           </div>
-          <button id="btn-sign-out" type="button" class="icon-btn" aria-label="Cerrar sesión" title="Cerrar sesión">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
-              <polyline points="16 17 21 12 16 7"></polyline>
-              <line x1="21" y1="12" x2="9" y2="12"></line>
-            </svg>
-          </button>
+          <div style="display:flex; align-items:center; gap:2px; flex-shrink:0;">
+            <button id="btn-admin-notif" type="button" class="icon-btn" aria-label="Activar notificaciones" title="Activar notificaciones">
+              <svg id="icon-admin-notif" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </button>
+            <button id="btn-sign-out" type="button" class="icon-btn" aria-label="Cerrar sesión" title="Cerrar sesión">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                <polyline points="16 17 21 12 16 7"></polyline>
+                <line x1="21" y1="12" x2="9" y2="12"></line>
+              </svg>
+            </button>
+          </div>
         </div>
       </header>
 
@@ -1335,6 +1447,24 @@
     </div>
   </div>
 
+  <!-- Admin Access Restricted Modal -->
+  <div id="modal-admin-denied" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="denied-title">
+    <div class="modal-box">
+      <div class="modal-icon" style="background: var(--royal-blue-soft); color: var(--royal-blue-dark);">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2 id="denied-title">Acceso restringido</h2>
+      <p>Solo el correo autorizado <strong>belandrialfredo@gmail.com</strong> puede ingresar al Panel Administrador.</p>
+      <div class="modal-actions">
+        <button id="btn-denied-close" type="button" class="btn-pill-outline">Cerrar</button>
+        <button id="btn-denied-switch" type="button" class="btn btn-royal">Cambiar cuenta</button>
+      </div>
+    </div>
+  </div>
+
   <div id="install-banner" class="install-banner hidden" role="region" aria-label="Instalar aplicación">
     <img src="assets/icon-192.png" alt="Boletas GH" />
     <div class="install-banner-text">
@@ -1363,6 +1493,7 @@
       collection,
       doc,
       setDoc,
+      updateDoc,
       deleteDoc,
       query,
       where,
@@ -1410,7 +1541,8 @@
       expandedCedulas: new Set(),
       lastSubmitted: null,
       pendingDelete: null,
-      deletingId: null
+      deletingId: null,
+      markingId: null
     };
 
     const el = (id) => document.getElementById(id);
@@ -1424,11 +1556,17 @@
     }
 
     function setView(viewName) {
+      if (viewName === "admin" && !state.isAdmin) {
+        el("modal-admin-denied").classList.remove("hidden");
+        return;
+      }
       state.view = viewName;
       ["loading", "auth", "home", "form", "admin"].forEach((name) => {
         el(`view-${name}`).classList.toggle("hidden", name !== viewName);
       });
-      el("watermark-layer").classList.toggle("auth-mode", viewName === "auth");
+      const wm = el("watermark-layer");
+      wm.classList.toggle("auth-mode", viewName === "auth");
+      wm.classList.toggle("form-mode", viewName === "form");
       window.scrollTo({ top: 0, behavior: "instant" });
     }
 
@@ -1578,6 +1716,73 @@
       setView("form");
     }
 
+    // Admin real-time notification helpers
+    let initialSnapshotSeen = false;
+    let seenDocIds = new Set();
+
+    function updateNotifBellUi() {
+      const btn = el("btn-admin-notif");
+      if (!btn || !("Notification" in window)) {
+        btn?.classList.add("hidden");
+        return;
+      }
+      btn.classList.remove("hidden");
+      const granted = Notification.permission === "granted";
+      btn.style.color = granted ? "#166534" : "#64748b";
+      btn.title = granted ? "Notificaciones activas" : "Activar notificaciones";
+      btn.setAttribute("aria-label", btn.title);
+    }
+
+    async function requestAdminNotifications() {
+      if (!state.isAdmin || !("Notification" in window)) return;
+      if (Notification.permission === "granted") {
+        showToast("Notificaciones ya están activas");
+        updateNotifBellUi();
+        return;
+      }
+      if (Notification.permission === "denied") {
+        showToast("Activa las notificaciones en los ajustes del navegador");
+        updateNotifBellUi();
+        return;
+      }
+      try {
+        const result = await Notification.requestPermission();
+        updateNotifBellUi();
+        if (result === "granted") {
+          showToast("Notificaciones activadas para nuevas solicitudes");
+        }
+      } catch {
+        updateNotifBellUi();
+      }
+    }
+
+    async function notifyAdminNewBoleta(boleta) {
+      const title = `Solicitud pendiente de ${boleta.tipo}`;
+      const body = `${boleta.grado} ${boleta.nombresApellidos} · C.I.: ${boleta.cedula} (${boleta.cantidadDias} días)`;
+      showToast(`${title}: ${boleta.grado} ${boleta.nombresApellidos}`);
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          await reg.showNotification(title, {
+            body,
+            icon: "assets/icon-192.png",
+            badge: "assets/icon-192.png",
+            tag: `boleta-${boleta.id}`,
+            renotify: true
+          });
+          return;
+        }
+      } catch {
+        // Fallback below
+      }
+      try {
+        new Notification(title, { body, icon: "assets/icon-192.png", tag: `boleta-${boleta.id}` });
+      } catch {
+        // Ignore if browser blocks inline Notification constructor
+      }
+    }
+
     // Firestore subscription
     function stopListening() {
       if (state.unsubscribe) {
@@ -1587,6 +1792,8 @@
       state.boletas = [];
       state.boletasLoaded = false;
       state.boletasError = null;
+      initialSnapshotSeen = false;
+      seenDocIds = new Set();
     }
 
     function startListening() {
@@ -1610,6 +1817,21 @@
             const tb = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
             return tb - ta;
           });
+
+          const currentIds = new Set(items.map((x) => x.id));
+          if (!initialSnapshotSeen) {
+            seenDocIds = currentIds;
+            initialSnapshotSeen = true;
+          } else if (state.isAdmin) {
+            const added = items.filter((x) => !seenDocIds.has(x.id));
+            seenDocIds = currentIds;
+            if (added.length > 0) {
+              added.forEach((b) => notifyAdminNewBoleta(b));
+            }
+          } else {
+            seenDocIds = currentIds;
+          }
+
           state.boletas = items;
           state.boletasLoaded = true;
           state.boletasError = null;
@@ -1658,14 +1880,38 @@
       return node;
     }
 
+    async function toggleBoletaListo(b) {
+      if (!state.isAdmin || state.markingId) return;
+      const next = !b.procesada;
+      state.markingId = b.id;
+      renderAdminList();
+      try {
+        const ref = doc(db, COLLECTION_BOLETAS, b.id);
+        const updates = next
+          ? { procesada: true, procesadaAt: serverTimestamp() }
+          : { procesada: false };
+        await updateDoc(ref, updates);
+        showToast(next ? "Boleta marcada como lista" : "Boleta desmarcada como pendiente");
+      } catch (err) {
+        showToast(err?.message || "No se pudo actualizar el estado");
+      } finally {
+        state.markingId = null;
+        renderAdminList();
+      }
+    }
+
     function createBoletaCardElement(b, freqCount = null) {
+      const isDone = Boolean(b.procesada);
       const isVac = String(b.tipo || "").toUpperCase() === "VACACIONES";
-      const card = makeEl("article", "card boleta-card");
+      const card = makeEl("article", `card boleta-card${isDone ? " procesada" : ""}`);
 
       const badgeRow = makeEl("div", "badge-row");
       const left = makeEl("div", "badges-left");
       left.appendChild(makeEl("span", `badge-tipo ${isVac ? "vacaciones" : "permiso"}`, isVac ? "VACACIONES" : "PERMISO"));
       left.appendChild(makeEl("span", "badge-rank", b.grado || ""));
+      if (isDone) {
+        left.appendChild(makeEl("span", "badge-done", "LISTO"));
+      }
       badgeRow.appendChild(left);
       if (freqCount && freqCount >= FREQUENT_THRESHOLD) {
         badgeRow.appendChild(makeEl("span", "badge-freq", `${freqCount} REG.`));
@@ -1715,6 +1961,16 @@
 
       card.appendChild(makeEl("div", "divider"));
       card.appendChild(makeEl("div", "server-ts", `REGISTRO: ${formatTimestamp(b.createdAt)}`));
+
+      const listoBtn = makeEl(
+        "button",
+        isDone ? "btn-listo-done" : "btn-listo",
+        state.markingId === b.id ? "ACTUALIZANDO..." : (isDone ? "✓ LISTO (YA USADA)" : "✓ LISTO")
+      );
+      listoBtn.type = "button";
+      listoBtn.disabled = state.markingId === b.id;
+      listoBtn.addEventListener("click", () => toggleBoletaListo(b));
+      card.appendChild(listoBtn);
 
       const actions = makeEl("div", "card-actions");
       const copyBtn = makeEl("button", "btn-pill-outline", "COPIAR");
@@ -1908,9 +2164,30 @@
     el("btn-select-vacaciones").addEventListener("click", () => openForm("VACACIONES"));
     el("btn-select-permiso").addEventListener("click", () => openForm("PERMISO"));
     el("btn-open-admin").addEventListener("click", () => {
+      if (!state.isAdmin) {
+        el("modal-admin-denied").classList.remove("hidden");
+        return;
+      }
       setView("admin");
+      updateNotifBellUi();
       renderAdminList();
+      if ("Notification" in window && Notification.permission === "default") {
+        requestAdminNotifications();
+      }
     });
+
+    el("btn-denied-close").addEventListener("click", () => {
+      el("modal-admin-denied").classList.add("hidden");
+    });
+
+    el("btn-denied-switch").addEventListener("click", async () => {
+      el("modal-admin-denied").classList.add("hidden");
+      stopListening();
+      await signOut(auth);
+      showToast("Inicia sesión con la cuenta de administrador");
+    });
+
+    el("btn-admin-notif").addEventListener("click", requestAdminNotifications);
 
     el("btn-form-back").addEventListener("click", () => setView("home"));
     el("btn-admin-back").addEventListener("click", () => setView("home"));
@@ -2274,15 +2551,36 @@
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
+      navigator.serviceWorker.addEventListener("message", (event) => {
+        if (event.data?.type === "OPEN_ADMIN" && state.isAdmin) {
+          setView("admin");
+          renderAdminList();
+        }
+      });
     }
 
     // Auth state listener
+    const wantsAdminFromUrl = new URLSearchParams(window.location.search).get("admin") === "1";
+
     onAuthStateChanged(auth, (user) => {
       state.user = user;
-      state.isAdmin = Boolean(user?.email && user.emailVerified && user.email === ADMIN_EMAIL);
+      state.isAdmin = Boolean(
+        user?.email &&
+        user.emailVerified &&
+        user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
+      );
       if (user) {
         startListening();
-        setView("home");
+        updateNotifBellUi();
+        if (wantsAdminFromUrl && state.isAdmin) {
+          setView("admin");
+          renderAdminList();
+        } else {
+          setView("home");
+          if (wantsAdminFromUrl && !state.isAdmin) {
+            el("modal-admin-denied").classList.remove("hidden");
+          }
+        }
       } else {
         stopListening();
         setView("auth");

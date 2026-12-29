@@ -57,6 +57,8 @@ data class Boleta(
     val telefonoPersonal: String = "",
     val telefonoEmergencia: String = "",
     val registradoPorEmail: String = "",
+    val procesada: Boolean = false,
+    val procesadaAt: Timestamp? = null,
     @ServerTimestamp val createdAt: Timestamp? = null,
 )
 

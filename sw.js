@@ -1,4 +1,4 @@
-const CACHE_NAME = "boletas-gh-v1";
+const CACHE_NAME = "boletas-gh-v3";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -61,5 +61,22 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
     )
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          client.postMessage({ type: "OPEN_ADMIN" });
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow("./?admin=1");
+      }
+    })
   );
 });

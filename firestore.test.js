@@ -181,7 +181,7 @@ test("Authenticated user creates valid boleta (MILITAR & CIVIL) and rejects inva
   );
 });
 
-test("Boletas are immutable (updates denied even for owner and admin)", async () => {
+test("Boletas content is immutable; only verified admin may mark procesada (Listo)", async () => {
   await testEnv.withSecurityRulesDisabled(async (ctx) => {
     await ctx
       .firestore()
@@ -190,7 +190,12 @@ test("Boletas are immutable (updates denied even for owner and admin)", async ()
       .set(validBoleta(ALICE_UID));
   });
 
-  const aliceDb = testEnv.authenticatedContext(ALICE_UID).firestore();
+  const aliceDb = testEnv
+    .authenticatedContext(ALICE_UID, {
+      email: "alice@ejemplo.com",
+      email_verified: true,
+    })
+    .firestore();
   const adminDb = testEnv
     .authenticatedContext(ADMIN_UID, {
       email: ADMIN_EMAIL,
@@ -198,11 +203,30 @@ test("Boletas are immutable (updates denied even for owner and admin)", async ()
     })
     .firestore();
 
+  // Content edits rejected for both owner and admin
   await assertFails(
     aliceDb.collection("boletas").doc("b1").update({ cargo: "OTRO CARGO" })
   );
   await assertFails(
     adminDb.collection("boletas").doc("b1").update({ cargo: "OTRO CARGO" })
+  );
+
+  // Regular user cannot mark procesada
+  await assertFails(
+    aliceDb.collection("boletas").doc("b1").update({ procesada: true })
+  );
+
+  // Verified admin CAN mark procesada (Listo)
+  await assertSucceeds(
+    adminDb.collection("boletas").doc("b1").update({
+      procesada: true,
+      procesadaAt: new Date(Date.now() - 1000),
+    })
+  );
+
+  // Verified admin CAN revert procesada to false
+  await assertSucceeds(
+    adminDb.collection("boletas").doc("b1").update({ procesada: false })
   );
 });
 

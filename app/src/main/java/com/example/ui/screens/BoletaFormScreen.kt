@@ -142,8 +142,8 @@ fun BoletaFormScreen(
         focusedBorderColor = primaryActionColor,
         unfocusedBorderColor = BorderHairline,
         focusedLabelColor = primaryActionColor,
-        focusedContainerColor = Color.White,
-        unfocusedContainerColor = Color.White,
+        focusedContainerColor = Color.White.copy(alpha = 0.68f),
+        unfocusedContainerColor = Color.White.copy(alpha = 0.44f),
     )
 
     var showDatePicker by remember { mutableStateOf(false) }
@@ -155,7 +155,7 @@ fun BoletaFormScreen(
         topBar = {
             // Clean white top header matching reference screenshot
             Surface(
-                color = Color.White.copy(alpha = 0.94f),
+                color = Color.White.copy(alpha = 0.92f),
                 shadowElevation = 0.dp,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -180,7 +180,7 @@ fun BoletaFormScreen(
                         shape = RoundedCornerShape(50),
                         border = BorderStroke(1.dp, BorderHairline),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color.White,
+                            containerColor = Color.White.copy(alpha = 0.85f),
                             contentColor = RoyalBlueDark,
                         ),
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
@@ -206,7 +206,7 @@ fun BoletaFormScreen(
     ) { innerPadding ->
         OghWatermarkBackground(
             modifier = Modifier.padding(innerPadding),
-            watermarkAlpha = 0.16f,
+            watermarkAlpha = 0.28f,
             logoWidthFraction = 0.96f,
         ) {
             Box(
@@ -222,15 +222,15 @@ fun BoletaFormScreen(
                         .navigationBarsPadding()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                 ) {
-                    // UN SOLO CUADRO UNIFICADO con todos los campos juntos (sin cuadros separados)
+                    // UN SOLO CUADRO UNIFICADO semitransparente para que se vea el logo de fondo
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(22.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = Color.White.copy(alpha = 0.88f),
+                            containerColor = Color.White.copy(alpha = 0.54f),
                         ),
-                        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-                        border = BorderStroke(1.dp, BorderCard),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+                        border = BorderStroke(1.dp, BorderCard.copy(alpha = 0.9f)),
                     ) {
                         Column(
                             modifier = Modifier
@@ -365,7 +365,7 @@ fun BoletaFormScreen(
                                     if (state.fechaSalidaError != null) MaterialTheme.colorScheme.error
                                     else BorderHairline,
                                 ),
-                                color = Color.White,
+                                color = Color.White.copy(alpha = 0.46f),
                             ) {
                                 Column(
                                     modifier = Modifier
@@ -412,7 +412,7 @@ fun BoletaFormScreen(
                                     modifier = Modifier
                                         .padding(top = 6.dp)
                                         .clip(CircleShape)
-                                        .background(SurfaceSubtle)
+                                        .background(Color.White.copy(alpha = 0.6f))
                                         .testTag("dias_minus_button"),
                                 ) {
                                     Icon(Icons.Rounded.Remove, contentDescription = "Restar día", tint = TextPrimary)
@@ -443,7 +443,7 @@ fun BoletaFormScreen(
                                     modifier = Modifier
                                         .padding(top = 6.dp)
                                         .clip(CircleShape)
-                                        .background(SurfaceSubtle)
+                                        .background(Color.White.copy(alpha = 0.6f))
                                         .testTag("dias_plus_button"),
                                 ) {
                                     Icon(Icons.Rounded.Add, contentDescription = "Sumar día", tint = TextPrimary)
@@ -453,7 +453,7 @@ fun BoletaFormScreen(
                             // 7. FECHA DE LLEGADA (H) centrada en su cuadro
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
-                                color = MintPillBg,
+                                color = MintPillBg.copy(alpha = 0.72f),
                                 modifier = Modifier.fillMaxWidth(),
                             ) {
                                 Column(

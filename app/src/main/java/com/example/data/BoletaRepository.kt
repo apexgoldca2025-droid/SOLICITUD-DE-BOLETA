@@ -119,6 +119,31 @@ class BoletaRepository(
         }
     }
 
+    suspend fun markBoletaProcesada(boletaId: String, procesada: Boolean): Result<Unit> {
+        var docPath = "$COLLECTION_BOLETAS/$boletaId"
+        return try {
+            requireUserId()
+            require(boletaId.isNotBlank()) { "ID de boleta inválido" }
+            val docRef = db.collection(COLLECTION_BOLETAS).document(boletaId)
+            docPath = docRef.path
+            val updates = if (procesada) {
+                mapOf<String, Any>(
+                    "procesada" to true,
+                    "procesadaAt" to FieldValue.serverTimestamp(),
+                )
+            } else {
+                mapOf<String, Any>("procesada" to false)
+            }
+            docRef.update(updates).await()
+            Result.success(Unit)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            handleFirestoreError(e, OperationType.UPDATE, docPath)
+            Result.failure(e)
+        }
+    }
+
     suspend fun deleteBoleta(boletaId: String): Result<Unit> {
         var docPath = "$COLLECTION_BOLETAS/$boletaId"
         return try {

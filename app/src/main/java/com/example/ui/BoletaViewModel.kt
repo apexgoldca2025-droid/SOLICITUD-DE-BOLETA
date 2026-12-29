@@ -83,6 +83,9 @@ class BoletaViewModel(
     private val _isDeletingId = MutableStateFlow<String?>(null)
     val isDeletingId: StateFlow<String?> = _isDeletingId.asStateFlow()
 
+    private val _isMarkingId = MutableStateFlow<String?>(null)
+    val isMarkingId: StateFlow<String?> = _isMarkingId.asStateFlow()
+
     fun startNewForm(tipo: TipoBoleta) {
         val today = BoletaValidator.todayIso()
         _formState.value = BoletaFormState(
@@ -323,6 +326,28 @@ class BoletaViewModel(
 
     fun dismissSuccessDialog() {
         _formState.update { it.copy(lastSubmittedBoleta = null) }
+    }
+
+    fun toggleBoletaListo(boleta: Boleta) {
+        if (!isAdmin || boleta.id.isBlank() || _isMarkingId.value != null) return
+        val next = !boleta.procesada
+        _isMarkingId.value = boleta.id
+        viewModelScope.launch {
+            val result = repository.markBoletaProcesada(boleta.id, next)
+            _isMarkingId.value = null
+            result.fold(
+                onSuccess = {
+                    _deleteMessage.value = if (next) {
+                        "Boleta marcada como lista."
+                    } else {
+                        "Boleta desmarcada como pendiente."
+                    }
+                },
+                onFailure = { error ->
+                    _deleteMessage.value = "Error al actualizar estado: ${error.localizedMessage ?: "Intenta nuevamente."}"
+                },
+            )
+        }
     }
 
     fun deleteBoleta(boleta: Boleta) {

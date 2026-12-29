@@ -84,8 +84,10 @@ fun AdminPanelScreen(
     isAdmin: Boolean,
     boletasState: UiState<List<Boleta>>,
     isDeletingId: String?,
+    isMarkingId: String? = null,
     onBack: () -> Unit,
     onSignOut: () -> Unit,
+    onToggleListo: (Boleta) -> Unit = {},
     onDeleteBoleta: (Boleta) -> Unit,
     onShowMessage: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -384,7 +386,9 @@ fun AdminPanelScreen(
                                     BoletaCard(
                                         boleta = boleta,
                                         isDeleting = isDeletingId == boleta.id,
+                                        isMarking = isMarkingId == boleta.id,
                                         showFrequentCount = countsByCedula[boleta.cedula],
+                                        onToggleListo = onToggleListo,
                                         onCopy = { selected ->
                                             copyTextToClipboard(context, selected)
                                             onShowMessage("Datos copiados al portapapeles")
@@ -414,6 +418,8 @@ fun AdminPanelScreen(
                                     FrequentGroupCard(
                                         group = group,
                                         isDeletingId = isDeletingId,
+                                        isMarkingId = isMarkingId,
+                                        onToggleListo = onToggleListo,
                                         onCopy = { selected ->
                                             copyTextToClipboard(context, selected)
                                             onShowMessage("Datos copiados al portapapeles")
@@ -482,6 +488,8 @@ fun AdminPanelScreen(
 private fun FrequentGroupCard(
     group: FrequentUserGroup,
     isDeletingId: String?,
+    isMarkingId: String?,
+    onToggleListo: (Boleta) -> Unit,
     onCopy: (Boleta) -> Unit,
     onDeleteRequest: (Boleta) -> Unit,
 ) {
@@ -560,6 +568,8 @@ private fun FrequentGroupCard(
                         BoletaCard(
                             boleta = boleta,
                             isDeleting = isDeletingId == boleta.id,
+                            isMarking = isMarkingId == boleta.id,
+                            onToggleListo = onToggleListo,
                             onCopy = onCopy,
                             onDeleteRequest = onDeleteRequest,
                         )
