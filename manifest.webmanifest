@@ -1,6 +1,6 @@
 {
-  "name": "Boletas GH — Oficina de Gestión Humana",
-  "short_name": "Boletas GH",
+  "name": "SOLICITUD DE BOLETAS OGH",
+  "short_name": "SOLICITUD DE BOLETAS OGH",
   "description": "Registro digital de boletas de permiso y vacaciones para personal militar y civil.",
   "lang": "es",
   "start_url": "./",
